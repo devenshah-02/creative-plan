@@ -25,7 +25,7 @@ function Title() {
           Four agents do the repeatable work. People make the judgment calls. One ID connects every ad to its brief, its checks and its results.
         </motion.p>
         <motion.div variants={rise} style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginTop: 6 }}>
-          {[["Days, not weeks", "brief to live"], ["90%+", "pass review first time"], ["1 round", "of brand sign-off"]].map(([a, b]) => (
+          {[["1–2 days", "brief to live"], ["90%+", "pass review first time"], ["1 round", "of brand sign-off"]].map(([a, b]) => (
             <div key={a} className="glass thin" style={{ padding: "14px 16px" }}>
               <div className="num" style={{ fontSize: 24 }}>{a}</div>
               <div className="cap">{b}</div>
@@ -59,27 +59,27 @@ function Title() {
 /* ------------------------------------------------------------------ 2 */
 function Problem() {
   const parts = [
-    ["Clarifying the brief", 1, false],
-    ["Concept and design", 2, true],
-    ["Resizing for each slot", 2, false],
-    ["Rejections and rework", 1.5, false],
-    ["Brand approval by email", 3, false],
-    ["Trafficking", 0.5, false],
+    ["Clarifying the brief", 0.5, false],
+    ["Concept and design", 1, true],
+    ["Resizing for each slot", 0.75, false],
+    ["Rejections and rework", 0.5, false],
+    ["Brand approval by email", 1, false],
+    ["Trafficking", 0.25, false],
   ];
   const total = parts.reduce((a, p) => a + p[1], 0);
   const n = useSteps([500, 1600, 2600]);
   return (
     <Slide agent="Why change" color={C.compliance}
-      title={<>Most creative time goes into <em>handoffs</em>, not ideas.</>}
+      title={<>Most of a campaign’s time goes into <em>handoffs.</em></>}
       points={[
-        <>A typical campaign spends about <b>8 of 10 days</b> on work that isn’t creative.</>,
-        <>Each handoff loses context: the brief is re-read, rules are re-checked by hand, ads bounce back.</>,
-        <>And nothing learned in one campaign reliably reaches the next.</>,
+        <>In a typical 4-day campaign, only about <b>1 day</b> goes into the creative itself.</>,
+        <>At each handoff the brief gets re-read, rules get checked by hand, and ads get sent back.</>,
+        <>What one campaign learns rarely reaches the next one.</>,
       ]}
-      outcome="Aim the platform at the 80% that isn’t creative work, and give the studio that time back.">
+      outcome="Take on the handoff work, so the studio gets that time back.">
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", gap: 26 }}>
         <div>
-          <div className="lbl" style={{ marginBottom: 12 }}>A typical 10-day campaign today</div>
+          <div className="lbl" style={{ marginBottom: 12 }}>Where a typical 4-day campaign’s time goes</div>
           <div style={{ display: "flex", height: 64, borderRadius: 14, overflow: "hidden", gap: 3 }}>
             {parts.map(([name, d, creative], i) => (
               <motion.div key={name} title={name}
@@ -99,26 +99,58 @@ function Problem() {
           </div>
         </div>
         <Reveal show={n >= 2} className="glass thin" style={{ padding: "18px 20px", display: "flex", gap: 22, alignItems: "center" }}>
-          <div className="num" style={{ fontSize: 54, color: "var(--coral)", lineHeight: 1, whiteSpace: "nowrap" }}>8 of 10</div>
-          <div className="cap" style={{ fontSize: 15 }}>days go to handoffs, resizing, rejections and approvals: the work agents can take on.</div>
+          <div className="num" style={{ fontSize: 54, color: "var(--coral)", lineHeight: 1, whiteSpace: "nowrap" }}>3 of 4</div>
+          <div className="cap" style={{ fontSize: 15 }}>days go to resizing, rework and approvals. This is the work agents can take on.</div>
         </Reveal>
-        <Reveal show={n >= 3} className="hint">Illustrative. The first job in the role is measuring the real split with the studio.</Reveal>
+        <Reveal show={n >= 3} className="hint">Illustrative. My first step would be measuring the real split with the studio.</Reveal>
       </div>
     </Slide>
   );
 }
 
 /* ------------------------------------------------------------------ 3 */
+const FLOW_INFO = {
+  "Brief": ["Email, deck or form", "#9aa4b2"],
+  "Creative agent": ["Drafts from past winners", "#35c2b0"],
+  "Compliance agent": ["Six checks and fixes", "#ef6b4f"],
+  "Studio and brand": ["Edit, then approve", "#a99bff"],
+  "Placement agent": ["A version per slot", "#f4a62a"],
+  "Live on mCanvas": ["Results by ad ID", "#9aa4b2"],
+  "Insights agent": ["Scores and learnings", "#7fb4ff"],
+};
+function FlowNode({ name, delay, on }) {
+  const [sub, c] = FLOW_INFO[name];
+  return (
+    <motion.div className="glass thin"
+      initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: on ? 1.05 : 1 }} transition={{ duration: 0.5, ease, delay: on ? 0 : delay }}
+      style={{ padding: "12px 14px", borderTop: `3px solid ${c}`, boxShadow: on ? `0 0 0 1px ${c}, 0 0 28px ${c}55, inset 0 1px 0 rgba(255,255,255,.3)` : undefined, transition: "box-shadow .4s" }}>
+      <div className="lbl">{name}</div>
+      <div className="cap" style={{ fontSize: 12.5 }}>{sub}</div>
+    </motion.div>
+  );
+}
+const ROT = { "→": 0, "↓": 90, "←": 180, "↑": 270 };
+function FlowArrow({ ch, delay }) {
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay }} style={{ display: "grid", placeItems: "center" }}>
+      <svg width="22" height="22" viewBox="0 0 22 22" style={{ transform: `rotate(${ROT[ch]}deg)` }} aria-hidden="true">
+        <path d="M3 11 H17 M12 6 L17 11 L12 16" fill="none" stroke="rgba(255,255,255,.6)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </motion.div>
+  );
+}
+
 function Flow() {
-  const nodes = [
-    ["Brief", "Email, deck or form", "#9aa4b2", 2, 8],
-    ["Creative agent", "Drafts from past winners", C.creative, 27, 8],
-    ["Compliance agent", "Six checks, auto-fixes", C.compliance, 52, 8],
-    ["Studio and brand", "Edit, then approve", C.people, 76, 40],
-    ["Placement agent", "A version per booked slot", C.placement, 52, 72],
-    ["Live on mCanvas", "Results by ad ID", "#9aa4b2", 27, 72],
-    ["Insights agent", "Scores, learnings, next brief", C.insights, 2, 40],
-  ];
+  const order = ["Brief", "Creative agent", "Compliance agent", "Studio and brand", "Placement agent", "Live on mCanvas", "Insights agent"];
+  const [active, setActive] = React.useState(-1);
+  React.useEffect(() => {
+    let k = -1;
+    let id;
+    const start = setTimeout(() => {
+      id = setInterval(() => { k = (k + 1) % order.length; setActive(k); }, 1100);
+    }, 1500);
+    return () => { clearTimeout(start); clearInterval(id); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Slide agent="The plan" color={C.plan}
       title={<>Four agents, two human checkpoints, <em>one loop.</em></>}
@@ -127,25 +159,20 @@ function Flow() {
         <><b>People</b> make the calls machines shouldn’t: the studio on quality, the brand on sign-off.</>,
         <><b>One ID</b> follows every ad from creation to report, so results trace back to the brief.</>,
       ]}
-      outcome="Every campaign makes the next one faster and better, by design.">
-      <div style={{ position: "relative", width: "100%", height: "100%" }}>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-          <path id="loop" d="M13 20 H87 V82 H13 Z" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="1.5" strokeDasharray="5 6" vectorEffect="non-scaling-stroke" />
-          <circle r="1.1" fill="#f4a62a"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#loop" /></animateMotion></circle>
-        </svg>
-        {nodes.map(([t, s, c, x, y], i) => (
-          <motion.div key={t} className="glass thin"
-            initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease, delay: 0.3 + i * 0.15 }}
-            style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: "22%", padding: "12px 14px", borderTop: `3px solid ${c}`, zIndex: 1 }}>
-            <div className="lbl">{t}</div>
-            <div className="cap" style={{ fontSize: 12.5 }}>{s}</div>
-          </motion.div>
-        ))}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}
-          style={{ position: "absolute", left: "50%", top: "44%", transform: "translate(-50%,-50%)", textAlign: "center" }}>
-          <div className="tag" style={{ fontSize: 14 }}>AD-0042</div>
+      outcome="Each campaign makes the next one faster and better.">
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 30px 1fr 30px 1fr", gridTemplateRows: "auto 44px auto 44px auto", height: "100%", alignContent: "center", rowGap: 4 }}>
+        <FlowNode name="Brief" delay={0.2} on={order[active] === "Brief"} /><FlowArrow ch="→" delay={0.4} /><FlowNode name="Creative agent" delay={0.4} on={order[active] === "Creative agent"} /><FlowArrow ch="→" delay={0.6} /><FlowNode name="Compliance agent" delay={0.6} on={order[active] === "Compliance agent"} />
+        <FlowArrow ch="↑" delay={1.6} /><div /><div /><div /><FlowArrow ch="↓" delay={0.8} />
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="cap" style={{ alignSelf: "center", color: C.creative, fontWeight: 600 }}>Learnings feed the next brief</motion.div>
+        <div />
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} style={{ textAlign: "center", alignSelf: "center" }}>
+          <span className="tag" style={{ fontSize: 14 }}>AD-0042</span>
           <div className="cap" style={{ marginTop: 8 }}>one ID, the whole way round</div>
         </motion.div>
+        <div />
+        <FlowNode name="Studio and brand" delay={0.8} on={order[active] === "Studio and brand"} />
+        <FlowArrow ch="↑" delay={1.6} /><div /><div /><div /><FlowArrow ch="↓" delay={1} />
+        <FlowNode name="Insights agent" delay={1.4} on={order[active] === "Insights agent"} /><FlowArrow ch="←" delay={1.4} /><FlowNode name="Live on mCanvas" delay={1.2} on={order[active] === "Live on mCanvas"} /><FlowArrow ch="←" delay={1.2} /><FlowNode name="Placement agent" delay={1} on={order[active] === "Placement agent"} />
       </div>
     </Slide>
   );
@@ -159,11 +186,11 @@ function Creative() {
     <Slide agent="Creative agent" color={C.creative}
       title={<>Ads start from <em>what already worked</em> on our inventory.</>}
       points={[
-        <>Before drafting, it reads patterns from <b>41 similar past campaigns</b>: same category, audience and format.</>,
-        <>It makes <b>three concepts</b> so they can be compared, not one guess.</>,
-        <>Anyone can generate an ad. Our edge is Affinity’s own performance history on its own formats.</>,
+        <>Before drafting, it looks at <b>similar past campaigns in our own data</b>: same category, audience and format.</>,
+        <>It makes <b>three concepts</b>, so we can compare them.</>,
+        <>Generating an ad is easy now. Our advantage is our own performance data on our own formats.</>,
       ]}
-      outcome="Drafts start closer to a winner, so fewer rounds before launch.">
+      outcome="Better first drafts, and fewer rounds before launch.">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.05fr", gap: 22, height: "100%", alignItems: "center" }}>
         <div className="glass thin" style={{ padding: "18px 18px 10px" }}>
           <div className="lbl">What worked before</div>
@@ -215,11 +242,11 @@ function Compliance() {
     <Slide agent="Compliance agent" color={C.compliance}
       title={<>Fewer platform rejections: <em>fixed before ops ever sees it.</em></>}
       points={[
-        <>Six checks in a fixed order: <b>technical, language, originality, brand, platform, legal</b>. Cheap and certain first, judgment last.</>,
-        <>Clear-cut issues are fixed and re-checked automatically. Judgment calls go to a reviewer. Copies are rejected.</>,
-        <>Legal wording comes from the brand’s approved library, never written by AI.</>,
+        <>Six checks in a fixed order: <b>technical, language, originality, brand, platform, legal</b>. Simple checks run first, judgment checks last.</>,
+        <>Clear issues are fixed and re-checked automatically. Judgment calls go to a reviewer. Copied ads are rejected.</>,
+        <>Legal wording comes from the brand’s approved library. The AI doesn’t write it.</>,
       ]}
-      outcome="Higher first-time pass rate; ops stops bouncing ads back to the studio.">
+      outcome="More ads pass review first time, and fewer go back to the studio.">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.1fr", gap: 22, height: "100%", alignItems: "center" }}>
         <div style={{ position: "relative" }}>
           <motion.div animate={{ opacity: fixed ? 0 : 1 }} transition={{ duration: 0.6 }}>
@@ -280,15 +307,15 @@ function Scores() {
     <Slide agent="Insights agent" color={C.insights}
       title={<>Fewer brand rejections: <em>every ad shows why it should work.</em></>}
       points={[
-        <><b>Compliance score:</b> how likely it passes review. Must-pass rules are gates, never averaged away.</>,
+        <><b>Compliance score:</b> how likely it passes review. Must-pass rules are pass or fail, so a high score can’t hide a failure.</>,
         <><b>Creative score:</b> how closely it matches past winners, each element weighted, with a reason and a confidence level.</>,
-        <>Neither promises clicks. Both are checked against real results after every campaign.</>,
+        <>Neither score guarantees clicks. We check both against real results after each campaign.</>,
       ]}
-      outcome="Brands see evidence, not opinion, so fewer “try again” rounds.">
+      outcome="Brands see the reasons behind each ad, so there are fewer rounds of changes.">
       <div style={{ display: "grid", gap: 16, height: "100%", alignContent: "center" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
           <div className="glass thin" style={{ padding: 16 }}><Gauge value={95} color="#ef6b4f" label="Compliance score" sub="Very likely to pass review. Gates 4 of 4." /></div>
-          <div className="glass thin" style={{ padding: 16 }}><Gauge value={73} color="#7fb4ff" label="Creative score" sub="Medium potential. 41 comparable campaigns." /></div>
+          <div className="glass thin" style={{ padding: 16 }}><Gauge value={73} color="#7fb4ff" label="Creative score" sub="Medium potential, medium confidence." /></div>
         </div>
         <Reveal show={n >= 1} className="glass thin" style={{ padding: "6px 16px" }}>
           <div className="row cap" style={{ fontSize: 12 }}><span style={{ width: 150 }}>Element</span><span style={{ width: 54 }}>Weight</span><span style={{ width: 46 }}>Score</span><span style={{ flex: 1 }}>Why</span></div>
@@ -323,10 +350,10 @@ function Approve() {
       title={<>Faster sign-off: <em>edit in plain words, approve in one round.</em></>}
       points={[
         <>The studio lead <b>describes the change</b>; the creative agent applies it and re-runs only the checks it touches.</>,
-        <>The brand reviews <b>in the same thread</b>, not over email, with the scores beside the ad.</>,
+        <>The brand reviews <b>in the same place</b>, with the scores next to the ad.</>,
         <>Kesari approves first time: the offer is visible, the terms are there, brand rules were measured.</>,
       ]}
-      outcome="One review round and hours to sign-off, instead of days of email.">
+      outcome="One review round, and sign-off in hours.">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, height: "100%", alignContent: "center" }}>
         <div style={{ gridColumn: "1 / -1" }} className="glass pill">
           <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 12px 12px 20px" }}>
@@ -371,7 +398,7 @@ function Placement() {
         <><b>Simple resizes</b> are approved automatically. Material changes, like dropping the product, go back to the brand.</>,
         <>Each version gets a <b>child ID</b> and is pushed to the ad server by API, so nothing is uploaded by hand.</>,
       ]}
-      outcome="No manual resizing, and no wrong ad in the wrong slot.">
+      outcome="No manual resizing, and each slot gets the right ad.">
       <div style={{ display: "grid", gridTemplateColumns: "0.9fr 1.1fr", gap: 20, height: "100%", alignItems: "center" }}>
         <div className="glass thin" style={{ padding: "6px 16px" }}>
           <div className="lbl" style={{ padding: "10px 0 4px" }}>Media plan</div>
@@ -450,17 +477,17 @@ function Report() {
     ["Deliver", C.placement, [["Click rate", "1.17%"], ["Extra sales vs holdout", "+35%"]]],
     ["Learn", C.insights, [["Winning concept", "A, +45%"], ["Score said 86; result", "Top 15%"]]],
   ];
-  const recs = ["Lead with time-of-day headlines for office goers; confirm with a headline-only test.", "Add “visible offer badge” to Kesari’s brand kit, so the first draft gets it right.", "Refresh concepts every two weeks; the winner started to tire on day six.", "Re-train both scores on this campaign: 42 comparable campaigns now."];
+  const recs = ["Lead with time-of-day headlines for office goers; confirm with a headline-only test.", "Add “visible offer badge” to Kesari’s brand kit, so the first draft gets it right.", "Refresh concepts every two weeks; the winner started to tire on day six.", "Add this campaign’s results to the data behind both scores."];
   const n = useSteps([1600]);
   return (
     <Slide agent="Insights agent" color={C.insights}
       title={<>Every campaign <em>makes the next one better.</em></>}
       points={[
         <>One report covers the <b>whole journey</b>: how fast, how many rounds, how it delivered, what won.</>,
-        <>Recommendations land in the <b>next brief and the brand kit</b>, not in a deck nobody reopens.</>,
+        <>Recommendations go straight into the <b>next brief and the brand kit</b>.</>,
         <>Scores are <b>re-trained on results</b>, so they get more accurate every campaign.</>,
       ]}
-      outcome="Each campaign starts smarter than the last.">
+      outcome="Each campaign starts with what the last one learned.">
       <div style={{ display: "grid", gap: 16, height: "100%", alignContent: "center" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10 }}>
           {cols.map(([t, c, ms], i) => (
@@ -504,7 +531,7 @@ function Architecture() {
         <><b>Build:</b> the rules engine, brand kits as data, the ID registry, approvals and the learning loop. They’re specific to our formats.</>,
         <>The one non-negotiable: <b>a stable ad ID</b> that survives every system, or the learning loop breaks.</>,
       ]}
-      outcome="Our moat is the checks, the IDs and the performance history, not the model.">
+      outcome="Our advantage is the checks, the IDs and our performance history.">
       <div style={{ display: "grid", gap: 10, height: "100%", alignContent: "center" }}>
         {layers.map(([name, c, items], i) => (
           <motion.div key={name} style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: 12, alignItems: "center" }}
@@ -568,23 +595,23 @@ export const SLIDES = [
   { id: "plan", label: "Plan", C: Title,
     notes: ["This is how I’d approach the creative platform. It’s a starting hypothesis; discovery with the studio would change parts of it.", "One thread through everything: an ad ID that never changes."] },
   { id: "why", label: "Why", C: Problem,
-    notes: ["The time split is illustrative. My first job would be measuring the real one with the studio.", "The point: the waste is in handoffs, which is exactly what agents are good at."] },
+    notes: ["The time split is illustrative. My first step would be measuring the real one with the studio.", "Most of the lost time is in handoffs, and agents handle that kind of work well."] },
   { id: "flow", label: "Flow", C: Flow,
     notes: ["Four agents, two human checkpoints. People keep the judgment calls: quality and brand sign-off.", "The loop closes: learnings feed the next brief."] },
   { id: "create", label: "Create", C: Creative,
-    notes: ["Anyone can generate. Our edge is our own performance history on our formats.", "Patterns are guidance, not rules; we keep room for ideas that break them, and test them."] },
+    notes: ["Generating ads is easy now. Our advantage is our own performance data on our formats.", "Past patterns guide the draft. We still try ideas that break them, and test those."] },
   { id: "check", label: "Check", C: Compliance,
-    notes: ["Order matters: technical first (a broken file can’t be read), judgment last.", "Batch the fixes: one new version, one full re-run. Later edits re-run only what they touch.", "Legal text comes from an approved library, never generated."] },
+    notes: ["Order matters: technical checks first, because a broken file can’t be read. Judgment checks last.", "Batch the fixes: one new version, one full re-run. Later edits re-run only what they touch.", "Legal text comes from an approved library, never generated."] },
   { id: "score", label: "Score", C: Scores,
-    notes: ["Two scores, two questions. Gates aren’t averaged: a legal failure can’t hide behind a 92.", "Calibration is what makes a score trustworthy: publish how often 90+ actually passed.", "Low data, low confidence. A precise-looking score on thin data is worse than none."] },
+    notes: ["Two scores answer two questions. Must-pass rules aren’t averaged, so a legal failure can’t hide behind a 92.", "Calibration is what makes a score trustworthy: publish how often 90+ actually passed.", "With little data, confidence is low, and we say so. A precise-looking score on thin data misleads."] },
   { id: "approve", label: "Approve", C: Approve,
     notes: ["The score flagged the small offer; the studio fixed it before the brand saw it. That’s why brand approved first time.", "Approval speed is a product metric. Repeated brand comments become brand-kit rules."] },
   { id: "place", label: "Place", C: Placement,
-    notes: ["Rule: auto-approve simple resizes; send material changes back to the brand. The strip drops the product, so it goes back.", "API push, not hand upload: the ID mapping is recorded at source."] },
+    notes: ["Rule: auto-approve simple resizes; send material changes back to the brand. The strip drops the product, so it goes back.", "Ads go to the ad server by API, so the ID mapping is recorded from the start."] },
   { id: "live", label: "Live", C: Live,
     notes: ["Video has a standard for this: a registered ID in VAST’s UniversalAdId. Display doesn’t, so we put the ID in the ad’s own links, upload by API, and match files.", "Week one is a fair test; otherwise DCO chases early luck."] },
   { id: "learn", label: "Learn", C: Report,
-    notes: ["The report covers production and approval, not just delivery.", "Caveat I’d call out: concept A also differed in background and badge, so a headline-only test confirms the learning."] },
+    notes: ["The report covers production and approval as well as delivery.", "Caveat I’d call out: concept A also differed in background and badge, so a headline-only test confirms the learning."] },
   { id: "build", label: "Build", C: Architecture,
     notes: ["Buy models behind a router; build the rules engine, registry, approvals and learning loop.", "The stable ID is the one thing I wouldn’t compromise on."] },
   { id: "roadmap", label: "Roadmap", C: Roadmap,
