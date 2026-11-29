@@ -79,7 +79,7 @@ function Intro({ walk }) {
         <motion.h1 variants={rise} className="title" style={{ fontSize: "clamp(32px, 3.6vw, 52px)" }}>
           A Creative Platform that turns a brand’s brief into <em style={{ color: COL.creative }}>ready-to-run ads.</em>
         </motion.h1>
-        <motion.p variants={rise} className="sub">AI agents do the repetitive work. People make the final calls. Every campaign teaches the next one.</motion.p>
+        <motion.p variants={rise} className="sub">Agents do the repetitive work. The studio and the brand make the final calls. Every campaign teaches the next one.</motion.p>
       </motion.div>
       <motion.div className="card stagecard" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease, delay: 0.15 }}
         style={{ display: "grid", gridTemplateRows: "1fr auto", gap: 18 }}>
@@ -120,7 +120,7 @@ function Intro({ walk }) {
 
 /* ================================================================ 2. Today */
 function Today() {
-  const email = "Hi team, we’re launching a match-night combo at ₹199 in Mumbai. We want app users aged 18–30 to order on match nights. We need a full-screen app ad, an article box, a homepage strip and a 15-second video. We also want it on Instagram and YouTube. Use our product photo and logo exactly as attached, logo top-left, family-safe, price with terms. Can it be live by Tuesday?";
+  const email = "Hi team, we’re launching a match-night combo at ₹199 in Mumbai. We want app users aged 18–30 to order on match nights. We need a full-screen app ad, an article box, a homepage strip and a 15-second video. We also want it on Instagram and YouTube. Use our product photo and logo exactly as attached. Keep it family-safe and show the price with terms. Can it be live by Tuesday?";
   const [typed, setTyped] = useState("");
   useEffect(() => {
     let i = 0;
@@ -177,12 +177,12 @@ function Platform({ go, walk }) {
     ["people", "Studio and brand", "Polish and approve", 7, COL.people],
     ["placement", "Placement agent", "Fits every booked slot", 8, COL.placement],
     ["live", "Live", "Ads go live", null, COL.grey],
-    ["insights", "Insights agent", "Learns what worked", 10, COL.insights],
+    ["insights", "Insights agent", "Learns what worked", 11, COL.insights],
   ];
   return (
     <Frame full color={COL.creative} icon="creative" eyebrow="The platform"
       title={<>One brief, <em>five agents</em> and two human checks.</>}
-      sub="An agent is AI that does one job on its own. People still make the decisions that need judgment. Click any agent to see its work.">
+      sub="An agent is software that does one job on its own, like a junior on the team. People still make the creative calls. Click any agent to see its work.">
       <div style={{ display: "grid", gap: 26, height: "100%", alignContent: "center" }}>
         <div style={{ display: "flex", alignItems: "stretch", gap: 6 }}>
           {nodes.map(([ic, name, job, target, c], i) => (
@@ -229,7 +229,7 @@ function Platform({ go, walk }) {
 /* ================================================================ 4. Creative agent */
 const CREATIVE_PARAMS = [
   ["The brief", "Headline and price", [12, 58, 196, 76], "The headline and the ₹199 price come straight from the brief."],
-  ["Brand kit", "Colours, font, logo", [254, 14, 32, 32], "Colours, font and logo come from Bombay Bun Co.’s brand kit. Where the logo sits gets checked on the next step."],
+  ["Brand kit", "Colours, font, logo", [254, 14, 32, 32], "Colours, fonts and logo come from Bombay Bun Co.’s brand guidelines. Where the logo sits is set by each placement’s spec."],
   ["Locked brand assets", "Product photo and logo", [146, 100, 152, 138], "The brand’s product photo and logo are locked. The agent can place and resize them, but never redraw or recolour them."],
   ["What worked before", "Past campaigns", [146, 100, 152, 138], "Similar past campaigns did best with a big food photo, so the burger leads."],
   ["Call to action", "The button", [14, 186, 108, 38], "“Order now” did better than “View menu” in past campaigns."],
@@ -359,12 +359,12 @@ const CHECKS = [
   ["File works", "Opening the file, measuring its size and testing the click link", "The click link was typed into the code, so clicks wouldn’t be counted.", "Link fixed, so every click is counted.", [14, 186, 108, 38], [14, 186, 108, 38], "fixed"],
   ["Words", "Reading every word, including text inside the image", "“Damn” isn’t allowed on family apps.", "Headline rewritten.", [12, 58, 200, 52], [12, 58, 200, 52], "fixed"],
   ["Copying", "Comparing with competitor ads and stock images", "Closest match is 8% similar: original.", "Nothing to fix.", [0, 0, 300, 250], [0, 0, 300, 250], "pass"],
-  ["Locked assets", "Comparing the product photo with the brand’s original", "The AI recoloured the brand’s product photo.", "Original photo restored, exactly as supplied.", [146, 100, 152, 138], [146, 100, 152, 138], "fixed"],
-  ["Brand rules", "Measuring colours, font and space around the logo", "The logo was too close to the edge.", "Logo given more space.", [254, 14, 32, 32], [12, 16, 130, 30], "fixed"],
-  ["Publisher rules", "Checking the app’s reserved areas and size rules", "The logo sat where the app’s own logo goes.", "Logo moved to the top-left.", [228, 0, 72, 56], [12, 16, 130, 30], "fixed"],
+  ["Locked assets", "Comparing the product photo with the brand’s original", "The draft recoloured the brand’s product photo.", "Original photo restored, exactly as supplied.", [146, 100, 152, 138], [146, 100, 152, 138], "fixed"],
+  ["Brand rules", "Measuring colours, fonts and clear space around the logo", "The logo didn’t have the clear space the brand guidelines ask for.", "Clear space restored.", [254, 14, 32, 32], [12, 16, 130, 30], "fixed"],
+  ["Publisher rules", "Checking this placement’s spec: safe zones, logo zone, size", "The logo sat in the app’s reserved corner. Each placement’s spec decides where the logo can go.", "Logo moved into this placement’s logo zone.", [228, 0, 72, 56], [12, 16, 130, 30], "fixed"],
   ["Legal", "Looking for terms next to every price", "The price was shown without terms.", "Terms line added.", [10, 230, 280, 16], [10, 230, 280, 16], "fixed"],
 ];
-const STEP_MS = 1500;
+const STEP_MS = 3400;
 function BurgerThumb({ tint }) {
   return (
     <svg viewBox="0 0 100 86" width="78" style={{ filter: tint ? "hue-rotate(-40deg) saturate(1.5)" : undefined }}>
@@ -455,7 +455,7 @@ function ScanViz({ k, done }) {
         <span className="cap" style={{ position: "absolute", left: 8, bottom: 6, fontSize: 10.5 }}>App screen</span>
       </div>
       <div style={{ display: "grid", gap: 6 }}>
-        <span className="cap">The top-right corner is kept for the app’s own logo</span>
+        <span className="cap">This placement’s spec reserves the top-right corner for the app’s own logo. The logo zone is top-left.</span>
         {res("Ad logo sits inside it")}
       </div>
     </div>
@@ -494,7 +494,7 @@ function CheckerAgent() {
     const ids = [];
     CHECKS.forEach((_, k) => {
       ids.push(setTimeout(() => setCur(k), 600 + k * STEP_MS));
-      ids.push(setTimeout(() => setFound(k + 1), 600 + k * STEP_MS + STEP_MS * 0.7));
+      ids.push(setTimeout(() => setFound(k + 1), 600 + k * STEP_MS + STEP_MS * 0.5));
     });
     ids.push(setTimeout(() => { setFixed(true); setCur(-1); }, 600 + CHECKS.length * STEP_MS + 300));
     return () => ids.forEach(clearTimeout);
@@ -504,7 +504,7 @@ function CheckerAgent() {
   return (
     <Frame color={COL.checker} icon="checker" eyebrow="Agent 2 · Checker agent"
       title={<>The Checker agent <em>catches problems before anyone else does.</em></>}
-      sub="Seven checks run in seconds. Watch what each one looks for, then see everything fixed and checked again."
+      sub="Seven checks, one after another. Each shows what it is looking for and what it found. Then everything is fixed and checked again."
       side={["Runs the same seven checks on every ad.", "Fixes simple problems itself and re-checks.", "Never lets the brand’s product photo or logo be changed."]}
       outcome="Fewer ads rejected by the publisher, and fewer sent back to the studio.">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 310px", gap: 18, height: "100%" }}>
@@ -817,64 +817,171 @@ function Platforms() {
   );
 }
 
-/* ================================================================ 9. Insights agent */
-const TABS = ["What happened", "What worked", "What we do next"];
+/* ================================================================ DCO */
+const VIEWERS = [
+  {
+    who: "Office worker", when: "Tuesday, 1:10 pm", sig: ["Weekday lunch hour", "Ordered before: no", "Match live: no"],
+    copy: { kicker: "Lunch break?", headline: "Lunch, sorted.", price: "₹149", priceLabel: "LUNCH", light: true, badge: true },
+    slots: [["Kicker", "Lunch break?", "Time-of-day rule"], ["Headline", "Lunch, sorted.", "Variant H2"], ["Offer", "₹149 lunch combo", "Menu feed, lunch items"], ["Background", "Daylight", "No live match"], ["CTA", "Order now", "Test winner"]],
+  },
+  {
+    who: "Student", when: "Saturday, 9:40 pm", sig: ["Match live: yes", "Age band: 18–24", "Ordered before: yes"],
+    copy: {},
+    slots: [["Kicker", "Match night?", "Live-match rule"], ["Headline", "Dinner’s sorted.", "Variant H1"], ["Offer", "₹199 combo", "Menu feed, combos"], ["Background", "Stadium at night", "Live-match rule"], ["CTA", "Order now", "Test winner"]],
+  },
+  {
+    who: "Family", when: "Sunday, 7:00 pm", sig: ["Weekend dinner", "Basket size: large", "Match live: no"],
+    copy: { kicker: "Family night?", headline: "Feeds four.", price: "₹699", priceLabel: "FAMILY", light: true, badge: true, cta: "Order for 4" },
+    slots: [["Kicker", "Family night?", "Weekend rule"], ["Headline", "Feeds four.", "Variant H3"], ["Offer", "₹699 family box", "Menu feed, family items"], ["Background", "Daylight", "No live match"], ["CTA", "Order for 4", "Audience rule"]],
+  },
+  {
+    who: "Lapsed customer", when: "Thursday, 8:15 pm", sig: ["Last order: 35 days ago", "Match live: no", "Saved offers: none"],
+    copy: { kicker: "Miss us?", headline: "Your combo’s back.", price: "₹199", priceLabel: "+FRIES", badge: true, cta: "Reorder" },
+    slots: [["Kicker", "Miss us?", "Win-back rule"], ["Headline", "Your combo’s back.", "Variant H4"], ["Offer", "₹199 + free fries", "Win-back offer"], ["Background", "Evening", "Time-of-day rule"], ["CTA", "Reorder", "Audience rule"]],
+  },
+];
+function DCO() {
+  const [i, pick] = useCycle(VIEWERS.length, 4200, 900);
+  const k = Math.max(i, 0);
+  const v = VIEWERS[k];
+  return (
+    <Frame color={COL.placement} icon="placement" eyebrow="Placement agent · Dynamic creative (DCO)"
+      title={<>One template, <em>the right version for each viewer.</em></>}
+      sub="With DCO the ad is put together at the moment it is served, from parts the studio and brand already approved: headline, visual, offer and CTA. Pick a viewer."
+      side={["Builds each ad from approved parts only, never new copy or images.", "Picks parts by rules (time, live match, audience) and by what’s winning.", "Gives every combination its own ID, so results stay traceable."]}
+      outcome="The right message for each viewer, without making thousands of ads by hand.">
+      <div style={{ display: "grid", gridTemplateColumns: "210px 1fr 270px", gap: 16, height: "100%" }}>
+        <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
+          <div className="cap" style={{ fontWeight: 600, marginBottom: 2 }}>Who is seeing the ad</div>
+          {VIEWERS.map((x, j) => <Opt key={x.who} n={j + 1} title={x.who} sub={x.when} on={i === j} onClick={() => pick(j)} color={COL.placement} />)}
+          <div className="card flat" style={{ padding: "10px 12px", marginTop: 4 }}>
+            <div className="cap" style={{ fontWeight: 600, marginBottom: 6 }}>Signals at serve time</div>
+            <AnimatePresence mode="wait">
+              <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: "grid", gap: 4 }}>
+                {v.sig.map((s2) => <span key={s2} style={{ fontSize: 13 }}>• {s2}</span>)}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+        <div style={{ display: "grid", gap: 10, alignContent: "start", justifyItems: "center" }}>
+          <AnimatePresence mode="wait">
+            <motion.div key={k} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ width: "min(100%, 340px)" }}>
+              <Ad size="mrec" state="final" copy={v.copy} />
+            </motion.div>
+          </AnimatePresence>
+          <div className="card flat" style={{ padding: "6px 14px", width: "min(100%, 400px)" }}>
+            {v.slots.map(([slot, val, why], j) => (
+              <motion.div key={k + slot} className="row" initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + j * 0.1 }} style={{ fontSize: 13.5, padding: "6px 0" }}>
+                <span className="cap" style={{ width: 78, fontWeight: 600 }}>{slot}</span>
+                <span style={{ flex: 1 }}>{val}</span>
+                <span className="pill" style={{ fontSize: 11.5 }}>{why}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
+          <div className="card flat pad">
+            <div className="lbl" style={{ marginBottom: 4 }}>The parts library</div>
+            <div className="cap" style={{ fontSize: 12.5, marginBottom: 8 }}>All approved once, by the studio and the brand</div>
+            {[["Headlines", 4], ["Kickers", 5], ["Backgrounds", 3], ["Offers (from the menu feed)", 12], ["CTAs", 3]].map(([a, b]) => (
+              <div key={a} className="row" style={{ fontSize: 13, padding: "5px 0" }}><span>{a}</span><b>{b}</b></div>
+            ))}
+          </div>
+          <div className="card flat pad">
+            <div className="lbl" style={{ marginBottom: 8 }}>Headline share, week 1</div>
+            {[["H1 Dinner’s sorted.", 44], ["H2 Lunch, sorted.", 26], ["H3 Feeds four.", 18], ["H4 Your combo’s back.", 12]].map(([h, w], j) => (
+              <div key={h} style={{ marginBottom: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}><span>{h}</span><b>{w}%</b></div>
+                <div style={{ height: 6, borderRadius: 4, background: "var(--soft)", overflow: "hidden" }}>
+                  <motion.div initial={{ width: "25%" }} animate={{ width: `${w}%` }} transition={{ duration: 1.6, ease, delay: 0.6 + j * 0.1 }} style={{ height: "100%", background: COL.placement }} />
+                </div>
+              </div>
+            ))}
+            <div className="cap" style={{ fontSize: 12 }}>Traffic moves towards what works, with some kept for testing.</div>
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ================================================================ Insights agent */
+export const CAPTURE = {
+  performance: [["Impressions", "4.2 lakh", "how often the ads were shown"], ["Click-through rate", "1.2%", "share of views that were tapped"], ["Orders", "3,180", "orders traced back to an ad"], ["Cost per order", "₹62", "spend divided by orders"], ["Return on ad spend", "3.4×", "order value for every rupee spent"], ["Frequency", "2.6", "average times one person saw it"]],
+  branding: [["Reach", "2.1 lakh", "different people who saw it"], ["Viewability", "72%", "ads actually on screen long enough"], ["Video completion", "68%", "people who watched to the end"], ["Interaction rate", "9.4%", "people who scratched, swiped or tapped"], ["Time spent", "6.2 s", "average time with the ad"], ["Ad recall", "+11 pts", "from a short survey vs people who saw no ad"]],
+};
+const INS_TABS = ["What we capture", "What worked", "What we do next"];
 function InsightsAgent() {
-  const [i, pick] = useCycle(TABS.length, 4200, 900);
+  const [i, pick] = useCycle(INS_TABS.length, 6500, 900);
+  const [type, setType] = useState("performance");
   const k = Math.max(i, 0);
   return (
     <Frame color={COL.insights} icon="insights" eyebrow="Agent 5 · Insights agent"
-      title={<>The Insights agent <em>learns what worked</em> and feeds the next brief.</>}
-      sub="Every view, tap and order is matched back to the exact ad that caused it, using the ad’s ID."
-      side={["Matches results back to each ad and slot.", "Compares versions fairly, with a small group who see no ad.", "Writes what worked into the next brief."]}
+      title={<>The Insights agent <em>reads the results</em> and feeds the next brief.</>}
+      sub="What we measure depends on the campaign type. Every number is tied to the ad ID, the placement and the platform it came from."
+      side={["Captures the numbers that matter for the campaign type.", "Breaks results down by creative element: headline, visual, offer, CTA, format.", "Writes what worked into the next brief and the DCO rules."]}
       outcome="Each campaign starts from what the last one learned.">
       <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 14, height: "100%" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 }}>
-          {TABS.map((t, j) => <Opt key={t} n={j + 1} title={t} on={i === j} onClick={() => pick(j)} color={COL.insights} />)}
+          {INS_TABS.map((t, j) => <Opt key={t} n={j + 1} title={t} on={i === j} onClick={() => pick(j)} color={COL.insights} />)}
         </div>
         <AnimatePresence mode="wait">
           <motion.div key={k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ minHeight: 0 }}>
             {k === 0 && (
               <div style={{ display: "grid", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  <div className="switch2">
+                    <span className="knob" style={{ transform: type === "branding" ? "translateX(100%)" : "translateX(0)" }} />
+                    <button className={type === "performance" ? "on" : ""} onClick={() => { pick(0); setType("performance"); }}>Performance</button>
+                    <button className={type === "branding" ? "on" : ""} onClick={() => { pick(0); setType("branding"); }}>Branding</button>
+                  </div>
+                  <span className="cap">{type === "performance" ? "This campaign: did the ads drive orders, and at what cost?" : "For a branding campaign: did people see it, spend time with it and remember it?"}</span>
+                </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
-                  {[["1 day", "from brief to live ads"], ["+35%", "more orders than people who saw no ad"], ["0.2%", "results not matched to an ad, reviewed daily"]].map(([a, b]) => (
-                    <div key={a} className="card flat pad"><div className="num" style={{ fontSize: 30, color: COL.insights }}>{a}</div><div className="cap">{b}</div></div>
+                  {CAPTURE[type].map(([a, b, c], j) => (
+                    <motion.div key={type + a} className="card flat pad" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: j * 0.07 }}>
+                      <div className="cap" style={{ fontWeight: 600 }}>{a}</div>
+                      <div className="num" style={{ fontSize: 26, color: COL.insights }}>{b}</div>
+                      <div className="cap" style={{ fontSize: 12.5 }}>{c}</div>
+                    </motion.div>
                   ))}
                 </div>
-                <div className="card flat pad">
-                  <div className="lbl" style={{ marginBottom: 8 }}>Every result carries the ad’s ID</div>
-                  <div className="mono" style={{ display: "grid", gap: 6, color: "var(--muted)" }}>
-                    <span>viewed    <span className="tag">AD-0042-IN320</span></span>
-                    <span>scratched <span className="tag">AD-0042-RM300</span></span>
-                    <span>ordered   <span className="tag">AD-0042-MR300</span></span>
-                  </div>
-                  <div className="cap" style={{ marginTop: 8 }}>If someone re-uploads an ad by hand, the agent matches the file and re-links it to the same ID.</div>
-                </div>
+                <div className="cap">Illustrative numbers. Each one can be cut by ad ID, placement, platform and audience.</div>
               </div>
             )}
             {k === 1 && (
-              <div style={{ display: "grid", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 12 }}>
                 <div className="card flat pad">
-                  <div className="lbl" style={{ marginBottom: 10 }}>Click rate, first week, fair split</div>
-                  {[["A", "Match night? Dinner’s sorted.", 1.6], ["B", "Two burgers. One price.", 1.1], ["C", "Hot at your door in 30.", 0.8]].map(([v, t, r], j) => (
-                    <div key={v} style={{ marginBottom: 10 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}><span><b>{v}</b> {t}</span><b>{r}%</b></div>
-                      <div style={{ height: 10, borderRadius: 6, background: "var(--soft)", marginTop: 5, overflow: "hidden" }}>
-                        <motion.div initial={{ width: 0 }} animate={{ width: `${(r / 1.6) * 100}%` }} transition={{ duration: 0.9, ease, delay: 0.2 + j * 0.15 }} style={{ height: "100%", background: j === 0 ? COL.insights : "#c5cbe0", borderRadius: 6 }} />
+                  <div className="lbl" style={{ marginBottom: 10 }}>Lift by creative element, vs the other option</div>
+                  {[["Headline", "Match-night line vs product claim", 45], ["Key visual", "Food close-up vs lifestyle shot", 22], ["Offer", "Price badge vs price in text", 24], ["CTA", "“Order now” vs “View menu”", 9], ["Format", "Scratch card vs static banner", 31]].map(([el, d, v], j) => (
+                    <div key={el} style={{ marginBottom: 9 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}><span><b>{el}</b> <span className="cap">{d}</span></span><b>+{v}%</b></div>
+                      <div style={{ height: 8, borderRadius: 5, background: "var(--soft)", marginTop: 4, overflow: "hidden" }}>
+                        <motion.div initial={{ width: 0 }} animate={{ width: `${(v / 45) * 100}%` }} transition={{ duration: 0.9, ease, delay: 0.2 + j * 0.1 }} style={{ height: "100%", background: COL.insights }} />
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="card flat pad" style={{ borderLeft: `4px solid ${COL.insights}`, fontSize: 15 }}>
-                  <b>Version A won by about 45%.</b> It also had the price badge, so the next test changes only the headline to be sure.
+                <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
+                  <div className="card flat pad">
+                    <div className="lbl">Creative fatigue</div>
+                    <svg viewBox="0 0 220 70" style={{ width: "100%", marginTop: 6 }} aria-label="Click-through rate by day">
+                      <motion.path d="M0 18 L31 15 L62 14 L93 16 L124 20 L155 34 L186 44 L220 52" fill="none" stroke={COL.insights} strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
+                      <line x1="155" y1="0" x2="155" y2="70" stroke={COL.checker} strokeDasharray="3 3" />
+                    </svg>
+                    <div className="cap" style={{ fontSize: 12.5 }}>Click-through rate fell after day 6, once people had seen the ad 4+ times. Time to refresh.</div>
+                  </div>
+                  <div className="card flat pad" style={{ borderLeft: `4px solid ${COL.insights}`, fontSize: 14 }}>
+                    One caution: the winning version also had the price badge, so the next test changes only the headline.
+                  </div>
                 </div>
               </div>
             )}
             {k === 2 && (
               <div style={{ display: "grid", gap: 10 }}>
-                {[["Next brief", "Lead with match-night headlines on match days."], ["Brand kit", "Always show the price as a badge, so first drafts get it right."], ["Media plan", "The scratch card brought the most orders per view: book more of it for match nights."], ["Scores", "Add this campaign’s results, so future scores are more accurate."]].map(([w, t], j) => (
+                {[["Next brief", "Lead with match-night headlines on match days."], ["Brand guidelines", "Always show the price as a badge, so first drafts get it right."], ["DCO rules", "During live matches, give the match-night headline 60% of traffic."], ["Media plan", "The scratch card drove the most orders per view: book more for match nights."], ["Refresh", "New key visual every two weeks to avoid fatigue."]].map(([w, t], j) => (
                   <motion.div key={w} className="card flat" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + j * 0.12 }} style={{ padding: "12px 14px", display: "flex", gap: 12, alignItems: "center" }}>
-                    <span className="pill" style={{ background: `color-mix(in srgb, ${COL.insights} 10%, white)`, color: COL.insights, minWidth: 92, justifyContent: "center" }}>{w}</span>
+                    <span className="pill" style={{ background: `color-mix(in srgb, ${COL.insights} 10%, white)`, color: COL.insights, minWidth: 130, justifyContent: "center" }}>{w}</span>
                     <span style={{ fontSize: 15 }}>{t}</span>
                   </motion.div>
                 ))}
@@ -943,7 +1050,7 @@ const Workflows = () => <Backup title="Branding and performance ads need differe
 const Personalise = () => <Backup title="Thousands of versions, without thousands of approvals." sub="Approve the template and the rules once; check every version automatically."
   cols={[["Who sees what", COL.creative, ["Late-night orderers: “Open till 2”", "Students: “Exam-week fuel, ₹199”", "Families: “Feeds four, ₹699”", "Spice lovers (from an Opinary poll answer): “Extra spicy, as you voted”"]], ["How many", COL.placement, ["4 audiences × 6 headlines × 5 images × 4 slots = 480", "Plus 760 product ads from the menu", "1,240 versions in total"]], ["Who checks", COL.checker, ["People approve 1 template and 1 rule set", "The Checker agent checks all 1,240", "A person reviews a sample of 25, in about 20 minutes"]]]} />;
 const Cost = () => <Backup title="Keeping the cost of each approved ad in check." sub="Most drafts are thrown away, so we track cost per approved ad."
-  cols={[["Spend less on drafts", COL.creative, ["Cheaper models for early drafts", "The best model only for the chosen version", "A cap on how many times an ad is regenerated"]], ["Reuse what works", COL.placement, ["Other sizes come from templates once a version is approved", "Brand kits and rules are stored once and reused"]], ["Guardrails", COL.checker, ["A monthly budget per brand", "An alert at 80% of budget", "Cost per approved ad reported every month"]]]} />;
+  cols={[["Spend less on drafts", COL.creative, ["Quick, low-cost drafts for exploring ideas", "Full-quality renders only for the chosen version", "A cap on how many times an ad is regenerated"]], ["Reuse what works", COL.placement, ["Other sizes come from templates once a version is approved", "Brand kits and rules are stored once and reused"]], ["Guardrails", COL.checker, ["A monthly budget per brand", "An alert at 80% of budget", "Cost per approved ad reported every month"]]]} />;
 const SelfServe = () => <Backup title="What changes when brands use it themselves." sub="Self-serve comes last, after the studio relies on it."
   cols={[["Setup", COL.people, ["Brands upload their brand kit and legal wording", "They see the rules before their first ad", "A guided first campaign"]], ["Control", COL.checker, ["Roles and permissions for each brand", "People review a brand’s first campaigns", "Usage limits per brand"]], ["Proof first", COL.insights, ["Start with three brands", "Measure weekly use before building more", "I shut down a self-serve product before; this is the lesson I took from it"]]]} />;
 const First90 = () => <Backup title="My first 90 days, and the team I’d run." sub="Start with discovery, then ship one useful thing early."
@@ -953,18 +1060,19 @@ const First90 = () => <Backup title="My first 90 days, and the team I’d run." 
 export const SLIDES = [
   { id: "intro", label: "Intro", C: Intro, notes: ["One line: a creative platform that turns a brand’s brief into ready-to-run ads.", "I’ll follow one fictional campaign end to end: Bombay Bun Co.’s ₹199 match-night combo, running in Affinity’s apps and on other platforms."] },
   { id: "today", label: "Today", C: Today, notes: ["A media brief says what to say, to whom, and where the ads run.", "The point: most of the time goes into waiting, resizing, rework and email approvals. The split is illustrative; I’d measure it first."] },
-  { id: "platform", label: "Platform", C: Platform, notes: ["An agent is AI that does one job on its own. Five agents here; people keep the decisions that need judgment.", "Click any agent to open it."] },
+  { id: "platform", label: "Platform", C: Platform, notes: ["An agent is software that does one job on its own. Five agents here; people keep the decisions that need judgment.", "Click any agent to open it."] },
   { id: "type", label: "Type", C: TypeSlide, notes: ["The first thing the Creative agent does: decide if the brief is about sales now (performance) or about the brand (branding).", "That choice sets the formats, how many versions, how deep the review goes and which numbers we report. If the signals are close, a person decides."] },
   { id: "creative", label: "Creative", C: CreativeAgent, notes: ["Generating an ad is easy now. Our advantage is our own data on what worked on our formats.", "The draft has problems on purpose. The next agent catches them."] },
-  { id: "checker", label: "Checker", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The AI doesn’t write it."] },
+  { id: "checker", label: "Checker", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The agent never writes legal copy."] },
   { id: "scoring", label: "Scoring", C: ScoringAgent, notes: ["Two scores, two questions: will it pass review, and how close is it to what worked before. Must-pass rules are never averaged into a score.", "The suggestion goes to the studio before the brand sees the ad. That’s why the brand approves in one round.", "With little past data the confidence is low, and we say so."] },
   { id: "approve", label: "Approve", C: Approve, notes: ["Collaboration scope: roles, comments and version history first. Live co-editing can come later.", "The creative score flagged the small price, so the studio fixed it before the brand saw it."] },
   { id: "placement", label: "Placement", C: PlacementAgent, notes: ["Invite them to try the scratch card. Interactive ads report scratches and taps as well as clicks.", "Rule: simple resizes are approved automatically; real layout changes go back to the brand."] },
   { id: "platforms", label: "Platforms", C: Platforms, notes: ["One approved ad, many destinations. Each platform has its own shapes and rules, so the agent keeps a rulebook per platform.", "The small banner drops the product photo, so the brand approves it; everything else goes out automatically."] },
-  { id: "insights", label: "Insights", C: InsightsAgent, notes: ["Every result carries the ad’s ID. For video there’s an industry standard for this; for display we put the ID in the ad’s own links and match re-uploaded files.", "Caveat: version A also had the price badge, so a headline-only test confirms the learning."] },
+  { id: "dco", label: "DCO", C: DCO, notes: ["DCO builds the ad at serve time from approved parts. Generation happens earlier, before approval; DCO never writes new copy or images.", "Three ways to choose parts: fixed rules (time, live match), audience rules (lapsed customers), and optimisation (shift traffic to the winning headline, keep some for testing).", "Depth points: offers come from the menu feed, so a sold-out item stops serving; every part is checked once and every combination is checked for fit; each combination gets its own ID so we can report by element; cap combinations so each gets enough views to learn from; watch frequency for fatigue."] },
+  { id: "insights", label: "Insights", C: InsightsAgent, notes: ["Performance campaigns: impressions, CTR, orders, cost per order, return on ad spend, frequency. Branding: reach, viewability, video completion, interaction rate, time spent, ad recall from a survey.", "Every result carries the ad ID. For video there’s an industry standard ID; for display the ID lives in the ad’s own tracking links, and re-uploaded files are matched.", "Caveat: the winner also had the price badge, so the next test changes only the headline."] },
   { id: "plan", label: "Plan", C: Plan, notes: ["Phase 1 earns trust on work the studio already does.", "Close on the first 30 days: sit with the teams and pick the first number together."] },
   { id: "personalise", label: "Versions", C: Personalise, backup: true, notes: ["If asked about scale and personalisation."] },
-  { id: "cost", label: "Cost", C: Cost, backup: true, notes: ["If asked about model cost."] },
+  { id: "cost", label: "Cost", C: Cost, backup: true, notes: ["If asked what it costs to make each ad."] },
   { id: "self-serve", label: "Self-serve", C: SelfServe, backup: true, notes: ["If asked about the external product. Tie to the Brand Center story."] },
   { id: "first-90", label: "First 90 days", C: First90, backup: true, notes: ["If asked how I’d start or lead the team."] },
 ];
