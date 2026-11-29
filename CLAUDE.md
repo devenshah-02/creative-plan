@@ -10,7 +10,15 @@ to people who don't work in advertising, so **anyone must be able to follow it w
 
 There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
 - **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
-- **Product walkthrough** (`src/slides/walkthrough.jsx`): six high-fidelity product screens inside `AppShell` (top bar, icon rail): Brief (email → numbered campaign setup), Agents (timeline in half-second ticks: Creative drafts three concepts with shimmer placeholders, Checker scans and fixes concept A, Scoring shows two gauges and a suggestion, then hand-off), Studio (edit by describing a change: a real text input plus suggestion chips; `interpret()` maps the request to one of three demo results; checks re-run, score updates, resizes update, then a Comments tab with pins and @mentions; auto-demo runs if the viewer doesn’t act), Review (compare versions, approval chain, comments), Delivery (order → expandable line items → creatives with weights and rotation, plus a line-item detail panel), Reports (type-aware KPIs, creative leaderboard, element lift). It has its own small UI kit (`UI`, `Panel`, `Chip`, `Avatar`); keep product screens at 12–13px UI text.
+- **Product walkthrough** (`src/slides/walkthrough.jsx`): seven high-fidelity product screens inside `AppShell` (top bar, icon rail), following the same order as the story. Each eyebrow names the matching story agent.
+  1. Brief: email → numbered campaign setup, incl. type, languages, locked assets.
+  2. Agents: Creative drafts three concepts, Checker scans and fixes concept A, Scoring shows gauges and a suggestion, then hand-off.
+  3. Studio: edit by describing a change (`interpret()` maps a request to one of three demo results), checks re-run, score updates, resizes update, then Comments with pins and @mentions.
+  4. Review: compare v3/v4, approval chain, comments.
+  5. Versions: the Placement agent makes 7 versions × 2 languages from the approved master, checks each against its platform spec (`DESTS`), and sends them to the Affinity ad server, Meta Ads and Google Ads; the homepage strip waits for the brand.
+  6. Delivery: order → line items (`LINE_ITEMS` from story.jsx) with creatives, rotation, each creative’s share of delivery, and live pacing (`PACE`).
+  7. Reports: type-aware KPIs, creative leaderboard, element lift.
+  It has its own small UI kit (`UI`, `Panel`, `Chip`, `Avatar`); keep product screens at 12–13px UI text.
 
 Do not mention mCanvas anywhere. Say "Affinity’s apps" instead.
 
@@ -21,19 +29,21 @@ Affinity’s apps plus Instagram, YouTube and Google display. Ad ID `AD-0042`; v
 **Locked brand assets rule:** the brand’s product photo and logo may be placed and resized, never redrawn, recoloured or cropped. The burger in `Ad.jsx` stands in for the brand’s product photo. In the `draft` state it is recoloured on purpose, so the Checker’s “Locked assets” check has something to fix.
 
 Main slides (ids are URL hashes). There are **five agents**: Creative, Checker, Scoring, Placement, Insights.
-1. `intro` 2. `today` 3. `platform` (agent cards jump to indexes 4, 5, 6, 7, 8, 11)
-4. `type`: branding or performance?
-5. `creative`: seven things it takes care of, including locked assets and **languages** (English and Hindi; each language’s copy approved once)
-6. `checker`: seven checks with `ScanViz` animations (`STEP_MS` 3400)
-7. `scoring`: compliance 95, creative 73 → 86 suggestion
-8. `approve`: studio and brand in one space
-9. `placement`: **every slot, every platform** (merged): six placements (Affinity full screen, article box, homepage strip, scratch card; Instagram Stories; YouTube) shown in context with each placement’s spec
-10. `lineitems`: **trafficking**: order → line items (targeting, flight, size, rotation) → creatives with weights and creative-level notes. `LINE_ITEMS` is exported and reused by the walkthrough. LI-03 shows language as its own line item, with the trade-off against creative-level language targeting
-11. `dco`: viewer picker; ad assembled from approved parts incl. a Language slot
-12. `insights`: Performance vs Branding metrics (cut by language too), element lift, next steps
-13. `plan`
+1. `intro` 2. `today`
+3. `northstar`: **product-led framing**. North star: share of campaigns live within one working day of the brief, with no ad rejected (baseline in month 1; 70% is an illustrative month-12 target). Four value pillars (save cost, grow revenue, reduce risk, open a new business), inputs, guardrails, and a “What it’s worth” calculator (campaigns a month × hours saved × hourly cost; counts time only)
+4. `platform` (agent cards jump to indexes 5, 6, 7, 8, 9, 12)
+5. `type`: branding or performance?
+6. `creative`: seven things it takes care of, including locked assets and **languages** (English and Hindi; each language’s copy approved once)
+7. `checker`: seven checks with `ScanViz` animations (`STEP_MS` 3400)
+8. `scoring`: compliance 95, creative 73 → 86 suggestion
+9. `approve`: studio and brand in one space
+10. `placement`: **every slot, every platform** (merged): six placements (Affinity full screen, article box, homepage strip, scratch card; Instagram Stories; YouTube) shown in context with each placement’s spec
+11. `lineitems`: **trafficking**: order → line items (targeting, flight, size, rotation) → creatives with weights and creative-level notes. `LINE_ITEMS` is exported and reused by the walkthrough. LI-03 shows language as its own line item, with the trade-off against creative-level language targeting
+12. `dco`: framed as **inside line item LI-02** (breadcrumb: order › LI-02 › DCO template), viewer picker; ad assembled from approved parts incl. a Language slot
+13. `insights`: Performance vs Branding metrics (cut by language too), element lift, next steps
+14. `plan`
 
-Language is a **dimension**, not its own slide: brief field, Creative agent item, Checker word lists, DCO slot, line-item targeting, Insights cuts. Don’t render Hindi text in ads unless a fluent reviewer has checked it; label Hindi versions instead.
+Language is a **dimension**, not its own slide: brief field, Creative agent item, Checker word lists, DCO slot (the Family viewer is shown in Hindi), line-item targeting (LI-03 creatives render in Hindi), walkthrough Versions (English/Hindi switch), Insights cuts. Hindi copy lives in `HI_A` / `HI_B` (story.jsx) and is rendered with `copy.lang = "hi"`, which switches the ad to Noto Sans Devanagari (loaded in index.html). Keep Hindi lines short; have a fluent reviewer check any new Hindi copy.
 
 **Logo position is a platform rule, never a brand rule.** Each placement’s spec decides the logo zone. The brand decides logo clear space, colours, fonts and the locked assets.
 
@@ -89,6 +99,7 @@ Hotspot boxes in `story.jsx` (`CREATIVE_PARAMS`, `CHECKS`) are in the ad's own c
 ## 6. Design rules
 - Light “liquid glass” theme: an animated aurora background (`.aurora`: drifting colour orbs, a slow sheen, grain) under frosted-glass `.card` panels with a gradient edge. Corners are large (`--r-lg` 28px, `--r-md` 20px). Use `.card`, `.card.flat`, `.opt`, `.pill` and `.switch2`; don't invent new card styles.
 - Each slide has one side card: “What it does” plus the Outcome. Keep to 3 short bullets.
+- On phones, product screens restack: the icon rail hides and inner grids become one column (`.mobile .appshell` rules).
 - Layout: at 1000px wide and above, the deck is a fixed 1440×900 canvas scaled to fit. Below 1000px the `.mobile` class switches to a natural scrolling layout; inline multi-column grids inside `.stagecard` collapse to one column. Check mobile at 390×844.
 - Agent colours (`COL` in story.jsx; CSS variables in styles.css): creative `#0e9f8e`, checker `#e0533d`, scoring `#d6418f`, people `#6c5ce7`, placement `#e08a10`, insights `#2f6fde`.
 - Fonts: `var(--display)` for headings, `var(--body)` for text, `var(--mono)` for IDs. No emoji.
