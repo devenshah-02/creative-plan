@@ -126,7 +126,7 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, p
           {draft ? <><tspan fill="#B3261E">Damn,</tspan> match night?</> : head1}
         </text>
         <text x="18" y="73" fontFamily={F} fontWeight="700" fontSize="25" fill={ink} letterSpacing="-0.5">{head2}</text>
-        <text x="18" y="98" fontFamily={F} fontWeight="500" fontSize="12" fill={ink} opacity="0.85">Burger, fries and a drink.</text>
+        <text x="18" y="98" fontFamily={F} fontWeight="500" fontSize="12" fill={ink} opacity="0.85">Burger, fries and a drink, ₹199.</text>
         <Fries x={150} y={128} s={0.95} />
         <Burger x={176} y={118} s={1.3} />
         {badge && priceBadge(116, 152, 26)}
@@ -144,7 +144,7 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, p
         <Background w={w} h={h} night={night} uid={uid} />
         <text x={w / 2} y="72" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize="34" fill={ink} letterSpacing="-0.8">{head1}</text>
         <text x={w / 2} y="110" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize="34" fill={ink} letterSpacing="-0.8">{head2}</text>
-        <text x={w / 2} y="138" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="14" fill={ink} opacity="0.85">Burger, fries and a drink.</text>
+        <text x={w / 2} y="138" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="14" fill={ink} opacity="0.85">Burger, fries and a drink, ₹199.</text>
         <Fries x={192} y={240} s={1.15} />
         <Burger x={64} y={196} s={1.75} />
         {badge && priceBadge(250, 194, 34)}
