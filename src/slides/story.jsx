@@ -87,7 +87,7 @@ function Intro() {
           <motion.div className="card flat pad" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.6, ease }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", color: COL.grey }}><span style={{ width: 20 }}><Icon name="brief" /></span><span className="cap">The brief</span></div>
             <div className="lbl" style={{ margin: "6px 0" }}>From: Bombay Bun Co.</div>
-            <div className="cap" style={{ fontSize: 14 }}>Match-night combo, ₹199. App users in Mumbai. Full screen, article box, homepage strip and video. Live by Tuesday?</div>
+            <div className="cap" style={{ fontSize: 14 }}>Match-night combo, ₹199. App users in Mumbai, plus Instagram and YouTube. Product photo and logo attached. Live by Tuesday?</div>
           </motion.div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}><Arrow /></motion.div>
           <div style={{ display: "grid", gap: 8 }}>
@@ -119,7 +119,7 @@ function Intro() {
 
 /* ================================================================ 2. Today */
 function Today() {
-  const email = "Hi team, we’re launching a match-night combo at ₹199 in Mumbai. We want app users aged 18–30 to order on match nights. We need a full-screen app ad, an article box, a homepage strip and a 15-second video. Logo bottom-left, family-safe, price with terms. Can it be live by Tuesday?";
+  const email = "Hi team, we’re launching a match-night combo at ₹199 in Mumbai. We want app users aged 18–30 to order on match nights. We need a full-screen app ad, an article box, a homepage strip and a 15-second video. We also want it on Instagram and YouTube. Use our product photo and logo exactly as attached, logo top-left, family-safe, price with terms. Can it be live by Tuesday?";
   const [typed, setTyped] = useState("");
   useEffect(() => {
     let i = 0;
@@ -167,15 +167,15 @@ function Today() {
 }
 
 /* ================================================================ 3. Platform at a glance */
-function Platform({ go }) {
+function Platform({ go, walk }) {
   const nodes = [
     ["brief", "Brief", "The brand’s request", null, COL.grey],
     ["creative", "Creative agent", "Makes the first draft", 3, COL.creative],
     ["checker", "Checker agent", "Catches and fixes problems", 4, COL.checker],
     ["people", "Studio and brand", "Polish and approve", 5, COL.people],
     ["placement", "Placement agent", "Fits every booked slot", 6, COL.placement],
-    ["live", "Live", "Ads run on mCanvas", null, COL.grey],
-    ["insights", "Insights agent", "Learns what worked", 7, COL.insights],
+    ["live", "Live", "Ads go live", null, COL.grey],
+    ["insights", "Insights agent", "Learns what worked", 8, COL.insights],
   ];
   return (
     <Frame full color={COL.creative} icon="creative" eyebrow="The platform"
@@ -199,6 +199,12 @@ function Platform({ go }) {
             </React.Fragment>
           ))}
         </div>
+        <motion.div className="card flat" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.5, ease }}
+          style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", borderLeft: `4px solid ${COL.people}` }}>
+          <span style={{ width: 26, color: COL.people }}><Icon name="people" /></span>
+          <span style={{ flex: "1 1 320px" }}><b>Shared workspace underneath it all.</b> <span className="cap" style={{ fontSize: 14 }}>Designers, ops, account managers and the brand see the same brief, ads, comments and versions.</span></span>
+          {walk && <button className="navbtn" onClick={walk}>See how the product looks →</button>}
+        </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }} style={{ position: "relative", height: 46 }}>
           <svg viewBox="0 0 1000 46" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} aria-hidden="true">
             <path d="M920 2 V30 Q920 40 910 40 H70 Q60 40 60 30 V8" fill="none" stroke={COL.insights} strokeWidth="2" strokeDasharray="6 6" vectorEffect="non-scaling-stroke" />
@@ -220,11 +226,11 @@ function Platform({ go }) {
 
 /* ================================================================ 4. Creative agent */
 const CREATIVE_PARAMS = [
-  ["The brief", "Headline and price", [12, 18, 276, 88], "The headline and the ₹199 price come straight from the brief."],
-  ["Brand kit", "Colours, font, logo", [250, 8, 40, 40], "Colours, font and logo come from Bombay Bun Co.’s brand kit. Where the logo sits gets checked on the next step."],
-  ["What worked before", "Past campaigns", [144, 106, 154, 108], "Similar past campaigns did best with a big food photo, so the burger leads."],
-  ["Call to action", "The button", [14, 184, 104, 40], "“Order now” did better than “View menu” in past campaigns."],
-  ["Sizes needed", "From the media plan", [0, 0, 300, 250], "It reads which slots were booked, so it knows every size it will need later."],
+  ["The brief", "Headline and price", [12, 58, 196, 76], "The headline and the ₹199 price come straight from the brief."],
+  ["Brand kit", "Colours, font, logo", [254, 14, 32, 32], "Colours, font and logo come from Bombay Bun Co.’s brand kit. Where the logo sits gets checked on the next step."],
+  ["Locked brand assets", "Product photo and logo", [146, 100, 152, 138], "The brand’s product photo and logo are locked. The agent can place and resize them, but never redraw or recolour them."],
+  ["What worked before", "Past campaigns", [146, 100, 152, 138], "Similar past campaigns did best with a big food photo, so the burger leads."],
+  ["Call to action", "The button", [14, 186, 108, 38], "“Order now” did better than “View menu” in past campaigns."],
   ["Three versions", "To test against each other", null, "It makes three versions, so we can see which one people respond to."],
 ];
 function CreativeAgent() {
@@ -266,12 +272,13 @@ function CreativeAgent() {
 
 /* ================================================================ 5. Checker agent */
 const CHECKS = [
-  ["File works", "The click link was typed into the code, so clicks wouldn’t be counted.", "Link fixed, so every click is counted.", [14, 184, 104, 40], [14, 184, 104, 40], "fixed"],
-  ["Words", "“Damn” isn’t allowed on family apps.", "Headline rewritten.", [12, 18, 276, 62], [12, 18, 276, 62], "fixed"],
+  ["File works", "The click link was typed into the code, so clicks wouldn’t be counted.", "Link fixed, so every click is counted.", [14, 186, 108, 38], [14, 186, 108, 38], "fixed"],
+  ["Words", "“Damn” isn’t allowed on family apps.", "Headline rewritten.", [12, 58, 200, 52], [12, 58, 200, 52], "fixed"],
   ["Copying", "Compared with competitor ads and stock images.", "Original. Nothing to fix.", [0, 0, 300, 250], [0, 0, 300, 250], "pass"],
-  ["Brand rules", "The logo was too close to the edge.", "Logo given more space.", [250, 8, 40, 40], [16, 128, 40, 40], "fixed"],
-  ["Publisher rules", "The logo sat where the app’s own logo goes.", "Logo moved to bottom-left.", [228, 0, 72, 56], [16, 128, 40, 40], "fixed"],
-  ["Legal", "The price was shown without terms.", "Terms line added.", [10, 228, 280, 18], [10, 228, 280, 18], "fixed"],
+  ["Locked assets", "The AI recoloured the brand’s product photo.", "Original photo restored, exactly as supplied.", [146, 100, 152, 138], [146, 100, 152, 138], "fixed"],
+  ["Brand rules", "The logo was too close to the edge.", "Logo given more space.", [254, 14, 32, 32], [12, 16, 130, 30], "fixed"],
+  ["Publisher rules", "The logo sat where the app’s own logo goes.", "Logo moved to the top-left.", [228, 0, 72, 56], [12, 16, 130, 30], "fixed"],
+  ["Legal", "The price was shown without terms.", "Terms line added.", [10, 230, 280, 16], [10, 230, 280, 16], "fixed"],
 ];
 function CheckerAgent() {
   const [run, setRun] = useState(0);
@@ -288,8 +295,8 @@ function CheckerAgent() {
   return (
     <Frame color={COL.checker} icon="checker" eyebrow="Agent 2 · Checker agent"
       title={<>The Checker agent <em>catches problems before anyone else does.</em></>}
-      sub="Six checks run in seconds. Simple problems are fixed automatically, then everything is checked again. Click a check to see what it found."
-      side={["Runs the same six checks on every ad.", "Fixes simple problems itself and re-checks.", "Sends judgment calls to a person and rejects copied ads."]}
+      sub="Seven checks run in seconds. Simple problems are fixed automatically, then everything is checked again. Click a check to see what it found."
+      side={["Runs the same seven checks on every ad.", "Fixes simple problems itself and re-checks.", "Never lets the brand’s product photo or logo be changed."]}
       outcome="Fewer ads rejected by the publisher, and fewer sent back to the studio.">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 330px", gap: 18, height: "100%" }}>
         <div style={{ display: "grid", gap: 12, alignContent: "start", justifyItems: "center" }}>
@@ -322,7 +329,7 @@ function CheckerAgent() {
             );
           })}
           <Reveal show={fixed} className="card flat pad" style={{ borderLeft: "4px solid #148a5b" }}>
-            <b>Ready for review.</b> <span className="cap">5 problems fixed, 1 check passed, no person needed.</span>
+            <b>Ready for review.</b> <span className="cap">6 problems fixed, 1 check passed, no person needed.</span>
           </Reveal>
           <button className="navbtn" style={{ justifySelf: "start" }} onClick={() => setRun((r) => r + 1)}>Run the checks again</button>
         </div>
@@ -487,7 +494,68 @@ function PlacementAgent() {
   );
 }
 
-/* ================================================================ 8. Insights agent */
+
+/* ================================================================ 8. One ad, many platforms */
+const DESTS = [
+  ["Affinity apps", "Full screen", "tall", ["Logo clear of the app’s own corner", "Space kept for the close button", "File under the size limit"], "Sent"],
+  ["Affinity apps", "Article box", "mrec", ["Text covers under a quarter of the ad", "Terms line readable", "File under the size limit"], "Sent"],
+  ["Instagram", "Stories, vertical", "story", ["Vertical 9:16 shape", "Text clear of the top and bottom edges", "Product photo unchanged"], "Sent"],
+  ["YouTube", "Before a video, 15 s", "video", ["15 seconds long", "Brand and offer shown in the first 5 seconds", "Works with the sound off"], "Sent"],
+  ["Google display", "Small banner", "strip", ["Fits a 320×50 banner", "Too small for the product photo", "Sent to the brand to approve"], "Waiting for brand"],
+];
+function Platforms() {
+  const [i, pick] = useCycle(DESTS.length, 3000, 900);
+  const k = Math.max(i, 0);
+  const d = DESTS[k];
+  return (
+    <Frame color={COL.placement} icon="placement" eyebrow="Agent 3 · Placement agent"
+      title={<>One ad, many platforms. <em>Each gets the version that fits its rules.</em></>}
+      sub="Every platform has its own shapes and rules. The agent picks the right version for each, checks it against that platform’s rules, then sends it. Click a platform."
+      side={["Keeps a rulebook for every platform we publish to.", "Picks or makes the right version for each one.", "Checks it against that platform’s rules before sending."]}
+      outcome="The same campaign runs everywhere, without breaking any platform’s rules.">
+      <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 18, height: "100%" }}>
+        <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
+          <div className="cap" style={{ fontWeight: 600, marginBottom: 2 }}>One approved ad goes to</div>
+          {DESTS.map(([p, f, , , st], j) => (
+            <button key={p + f} className={`opt ${i === j ? "on" : ""}`} style={{ "--c": COL.placement }} onClick={() => pick(j)}>
+              <span className="ic">{j + 1}</span>
+              <span style={{ flex: 1, minWidth: 0 }}><span className="lbl" style={{ display: "block" }}>{p}</span><span className="cap" style={{ fontSize: 12.5 }}>{f}</span></span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: st === "Sent" ? "#148a5b" : COL.people, whiteSpace: "nowrap" }}>{st === "Sent" ? "✓ Sent" : "Brand"}</span>
+            </button>
+          ))}
+          <div className="cap" style={{ fontSize: 12, marginTop: 4 }}>Rules shown are examples of what each platform asks for.</div>
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}
+            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, alignItems: "center" }}>
+            <div style={{ display: "grid", placeItems: "center" }}>
+              <div style={{ width: { tall: 200, mrec: 300, story: 170, video: 330, strip: 330 }[d[2]] }}>
+                <Ad size={d[2]} state="final" />
+              </div>
+            </div>
+            <div style={{ display: "grid", gap: 10 }}>
+              <div><div className="lbl" style={{ fontSize: 17 }}>{d[0]}</div><div className="cap">{d[1]}</div></div>
+              <div className="card flat pad" style={{ display: "grid", gap: 8 }}>
+                <div className="cap" style={{ fontWeight: 600 }}>This platform’s rules</div>
+                {d[3].map((r, j) => (
+                  <motion.div key={r} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + j * 0.18 }} style={{ display: "flex", gap: 8, fontSize: 14.5 }}>
+                    <span className="ok">✓</span>{r}
+                  </motion.div>
+                ))}
+              </div>
+              <div className="card flat" style={{ padding: "10px 14px", display: "flex", justifyContent: "space-between", gap: 10 }}>
+                <span className="tag">AD-0042-{{ tall: "IN320", mrec: "MR300", story: "IG916", video: "YT15", strip: "GD320" }[d[2]]}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: d[4] === "Sent" ? "#148a5b" : COL.people }}>{d[4] === "Sent" ? "✓ Sent" : "Waiting for the brand"}</span>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </Frame>
+  );
+}
+
+/* ================================================================ 9. Insights agent */
 const TABS = ["What happened", "What worked", "What we do next"];
 function InsightsAgent() {
   const [i, pick] = useCycle(TABS.length, 4200, 900);
@@ -621,13 +689,14 @@ const First90 = () => <Backup title="My first 90 days, and the team I’d run." 
 
 /* ================================================================ registry */
 export const SLIDES = [
-  { id: "intro", label: "Intro", C: Intro, notes: ["One line: a creative platform that turns a brand’s brief into ready-to-run ads.", "I’ll follow one fictional campaign end to end: Bombay Bun Co.’s ₹199 match-night combo on mCanvas."] },
+  { id: "intro", label: "Intro", C: Intro, notes: ["One line: a creative platform that turns a brand’s brief into ready-to-run ads.", "I’ll follow one fictional campaign end to end: Bombay Bun Co.’s ₹199 match-night combo, running in Affinity’s apps and on other platforms."] },
   { id: "today", label: "Today", C: Today, notes: ["A media brief says what to say, to whom, and where the ads run.", "The point: most of the time goes into waiting, resizing, rework and email approvals. The split is illustrative; I’d measure it first."] },
   { id: "platform", label: "Platform", C: Platform, notes: ["An agent is AI that does one job on its own. People keep the decisions that need judgment.", "Click any agent to open it."] },
   { id: "creative", label: "Creative agent", C: CreativeAgent, notes: ["Generating an ad is easy now. Our advantage is our own data on what worked on our formats.", "The draft has problems on purpose. The next agent catches them."] },
-  { id: "checker", label: "Checker agent", C: CheckerAgent, notes: ["Six checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Legal wording comes from the brand’s approved library. The AI doesn’t write it."] },
+  { id: "checker", label: "Checker agent", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The AI doesn’t write it."] },
   { id: "approve", label: "Approve", C: Approve, notes: ["Collaboration scope: roles, comments and version history first. Live co-editing can come later.", "The creative score flagged the small price, so the studio fixed it before the brand saw it."] },
-  { id: "placement", label: "Placement agent", C: PlacementAgent, notes: ["Invite them to try the scratch card. Rich media is what mCanvas sells, and it reports interactions like scratches and taps.", "Rule: simple resizes are approved automatically; real layout changes go back to the brand."] },
+  { id: "placement", label: "Placement agent", C: PlacementAgent, notes: ["Invite them to try the scratch card. Interactive ads report scratches and taps as well as clicks.", "Rule: simple resizes are approved automatically; real layout changes go back to the brand."] },
+  { id: "platforms", label: "Platforms", C: Platforms, notes: ["One approved ad, many destinations. Each platform has its own shapes and rules, so the agent keeps a rulebook per platform.", "The small banner drops the product photo, so the brand approves it; everything else goes out automatically."] },
   { id: "insights", label: "Insights agent", C: InsightsAgent, notes: ["Every result carries the ad’s ID. For video there’s an industry standard for this; for display we put the ID in the ad’s own links and match re-uploaded files.", "Caveat: version A also had the price badge, so a headline-only test confirms the learning."] },
   { id: "plan", label: "Plan", C: Plan, notes: ["Phase 1 earns trust on work the studio already does.", "Close on the first 30 days: sit with the teams and pick the first number together."] },
   { id: "workflows", label: "Workflows", C: Workflows, backup: true, notes: ["If asked about branding vs performance."] },
