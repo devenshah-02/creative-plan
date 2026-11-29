@@ -27,6 +27,7 @@ Vercel detects Vite (build `npm run build`, output `dist`).
 | ← / PageUp | Previous slide |
 | N | Speaker notes |
 | B | Jump to the backup slides and back |
+| W | Switch between the story and the product walkthrough |
 | R | Replay the current slide |
 | F | Full screen |
 
