@@ -120,7 +120,7 @@ function Intro({ walk }) {
 
 /* ================================================================ 2. Today */
 function Today() {
-  const email = "Hi team, we’re launching a match-night combo at ₹199 in Mumbai. We want app users aged 18–30 to order on match nights. We need a full-screen app ad, an article box, a homepage strip and a 15-second video. We also want it on Instagram and YouTube. Use our product photo and logo exactly as attached. Keep it family-safe and show the price with terms. Can it be live by Tuesday?";
+  const email = "Hi team, we’re launching a match-night combo at ₹199 in Mumbai. We want app users aged 18–30 to order on match nights. We need a full-screen app ad, an article box, a homepage strip and a 15-second video. We also want it on Instagram and YouTube, in English and Hindi. Use our product photo and logo exactly as attached. Keep it family-safe and show the price with terms. Can it be live by Tuesday?";
   const [typed, setTyped] = useState("");
   useEffect(() => {
     let i = 0;
@@ -233,6 +233,7 @@ const CREATIVE_PARAMS = [
   ["Locked brand assets", "Product photo and logo", [146, 100, 152, 138], "The brand’s product photo and logo are locked. The agent can place and resize them, but never redraw or recolour them."],
   ["What worked before", "Past campaigns", [146, 100, 152, 138], "Similar past campaigns did best with a big food photo, so the burger leads."],
   ["Call to action", "The button", [14, 186, 108, 38], "“Order now” did better than “View menu” in past campaigns."],
+  ["Languages", "English and Hindi", [12, 58, 196, 76], "It rewrites the line for each language so it sounds natural there, then the brand approves each language’s copy once."],
   ["Three versions", "To test against each other", null, "It makes three versions, so we can see which one people respond to."],
 ];
 function CreativeAgent() {
@@ -661,7 +662,7 @@ function Approve() {
   );
 }
 
-/* ================================================================ 7. Placement agent */
+/* ================================================================ 7. Placement agent: every slot, every platform */
 function PhoneShell({ children, title = "Daily News" }) {
   return (
     <div className="phone">
@@ -673,15 +674,8 @@ function PhoneShell({ children, title = "Daily News" }) {
     </div>
   );
 }
-const SLOTS = [
-  ["App full screen", "320×480", "IN320", "Simple resize: approved automatically"],
-  ["Article box", "300×250", "MR300", "Simple resize: approved automatically"],
-  ["Homepage strip", "320×50", "BN320", "Too small for the burger, so it went to the brand to approve"],
-  ["Video before a clip", "15 seconds", "VD15", "Approved automatically"],
-  ["Scratch card (rich media)", "Interactive", "RM300", "Approved automatically. Try it."],
-];
 function SlotPreview({ k, onEvent }) {
-  if (k === 0) return (
+  if (k === "full") return (
     <PhoneShell>
       <div className="ln" /><div className="ln s" /><div className="ln" />
       <div style={{ position: "absolute", inset: "64px 0 0", background: "rgba(20,22,31,.55)", display: "grid", placeItems: "center", padding: 10 }}>
@@ -692,7 +686,7 @@ function SlotPreview({ k, onEvent }) {
       </div>
     </PhoneShell>
   );
-  if (k === 1) return (
+  if (k === "article") return (
     <PhoneShell>
       <div style={{ padding: "10px 14px 0", fontFamily: "var(--display)", fontWeight: 700, fontSize: 14 }}>City gets ready for tonight’s big match</div>
       <div className="ln" /><div className="ln" /><div className="ln s" />
@@ -700,14 +694,23 @@ function SlotPreview({ k, onEvent }) {
       <div className="ln" /><div className="ln s" />
     </PhoneShell>
   );
-  if (k === 2) return (
+  if (k === "strip") return (
     <PhoneShell title="Home">
       {[...Array(10)].map((_, i) => <div key={i} className={`ln ${i % 3 === 2 ? "s" : ""}`} />)}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 6, background: "#fff", borderTop: "1px solid var(--line)" }}><Ad size="strip" state="final" style={{ boxShadow: "none", borderRadius: 4 }} /></div>
     </PhoneShell>
   );
-  if (k === 3) return (
-    <div className="card" style={{ width: "min(100%, 460px)", padding: 10, background: "#17181f" }}>
+  if (k === "story") return (
+    <PhoneShell title="Stories">
+      <div style={{ flex: 1, background: "#111", padding: "8px 8px 12px", display: "grid", alignContent: "start", gap: 6 }}>
+        <div style={{ height: 3, borderRadius: 2, background: "rgba(255,255,255,.35)" }}><div style={{ width: "40%", height: "100%", background: "#fff", borderRadius: 2 }} /></div>
+        <span style={{ color: "#fff", fontSize: 10.5 }}>Sponsored</span>
+        <Ad size="story" state="final" style={{ boxShadow: "none" }} />
+      </div>
+    </PhoneShell>
+  );
+  if (k === "video") return (
+    <div className="card" style={{ width: "min(100%, 400px)", padding: 10, background: "#17181f" }}>
       <div style={{ position: "relative" }}>
         <Ad size="video" state="final" style={{ boxShadow: "none" }} />
         <span style={{ position: "absolute", left: 8, top: 8, background: "rgba(0,0,0,.6)", color: "#fff", fontSize: 11, padding: "2px 8px", borderRadius: 6 }}>Ad · 0:15</span>
@@ -716,100 +719,139 @@ function SlotPreview({ k, onEvent }) {
       <div style={{ color: "#aab", fontSize: 12, padding: "8px 4px 0" }}>Match highlights · next video</div>
     </div>
   );
-  return (
-    <div style={{ width: "min(100%, 340px)" }}><ScratchCard onEvent={onEvent} /></div>
-  );
+  return <div style={{ width: "min(100%, 300px)" }}><ScratchCard onEvent={onEvent} /></div>;
 }
-function PlacementAgent() {
-  const [i, pick] = useCycle(SLOTS.length, 3200, 900);
-  const [events, setEvents] = useState([]);
-  const onEvent = (ev) => { pick(4); setEvents((l) => (ev === null ? [] : [...l, ev].slice(-3))); };
-  const k = Math.max(i, 0);
-  const s = SLOTS[k];
-  return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Agent 4 · Placement agent"
-      title={<>The Placement agent <em>puts the right version in every slot.</em></>}
-      sub="A placement is where the ad appears. The agent reads which slots were booked, makes a version for each one, and sends it to the ad server. Click a slot."
-      side={["Reads the media plan: which slots were booked.", "Makes and checks a version for each slot.", "Sends each one to the ad server with its own ID."]}
-      outcome="Every booked slot gets the right ad, with no manual resizing.">
-      <div style={{ display: "grid", gridTemplateColumns: "270px 1fr", gap: 18, height: "100%" }}>
-        <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
-          <div className="cap" style={{ fontWeight: 600, marginBottom: 2 }}>Booked in the media plan</div>
-          {SLOTS.map(([t, size], j) => <Opt key={t} n={j + 1} title={t} sub={size} on={i === j} onClick={() => pick(j)} color={COL.placement} />)}
-        </div>
-        <div style={{ display: "grid", gridTemplateRows: "1fr auto", gap: 12, justifyItems: "center", minHeight: 0 }}>
-          <AnimatePresence mode="wait">
-            <motion.div key={k} initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.4, ease }}
-              style={{ display: "grid", placeItems: "center", width: "100%", minHeight: 0 }}>
-              <SlotPreview k={k} onEvent={onEvent} />
-            </motion.div>
-          </AnimatePresence>
-          <div className="card flat" style={{ padding: "10px 14px", display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", width: "100%" }}>
-            <span className="tag">AD-0042-{s[2]}</span>
-            <span style={{ fontSize: 14, flex: 1 }}>{s[3]}</span>
-            <span className="ok" style={{ fontSize: 13 }}>✓ Sent to the ad server</span>
-            {k === 4 && events.length > 0 && <span className="mono" style={{ width: "100%", color: COL.placement }}>{events.join("  ·  ")}</span>}
-          </div>
-        </div>
-      </div>
-    </Frame>
-  );
-}
-
-
-/* ================================================================ 8. One ad, many platforms */
 const DESTS = [
-  ["Affinity apps", "Full screen", "tall", ["Logo clear of the app’s own corner", "Space kept for the close button", "File under the size limit"], "Sent"],
-  ["Affinity apps", "Article box", "mrec", ["Text covers under a quarter of the ad", "Terms line readable", "File under the size limit"], "Sent"],
-  ["Instagram", "Stories, vertical", "story", ["Vertical 9:16 shape", "Text clear of the top and bottom edges", "Product photo unchanged"], "Sent"],
-  ["YouTube", "Before a video, 15 s", "video", ["15 seconds long", "Brand and offer shown in the first 5 seconds", "Works with the sound off"], "Sent"],
-  ["Google display", "Small banner", "strip", ["Fits a 320×50 banner", "Too small for the product photo", "Sent to the brand to approve"], "Waiting for brand"],
+  ["Affinity apps", "Full screen", "full", "IN320", ["Logo inside this placement’s logo zone", "Space kept for the close button", "File under the size limit"], "Sent"],
+  ["Affinity apps", "Article box", "article", "MR300", ["Text covers under a quarter of the ad", "Terms line readable", "File under the size limit"], "Sent"],
+  ["Affinity apps", "Homepage strip", "strip", "BN320", ["Fits a 320×50 strip", "Too small for the product shot", "The brand approved the change"], "Brand approved"],
+  ["Affinity apps", "Scratch card", "scratch", "RM300", ["Scratches and taps are tracked", "The reveal shows the full offer", "Works by touch and by mouse"], "Sent"],
+  ["Instagram", "Stories", "story", "IG916", ["Vertical 9:16 shape", "Text clear of the top and bottom edges", "Product shot unchanged"], "Sent"],
+  ["YouTube", "Before a video, 15 s", "video", "YT15", ["15 seconds long", "Brand and offer in the first 5 seconds", "Works with the sound off"], "Sent"],
 ];
-function Platforms() {
-  const [i, pick] = useCycle(DESTS.length, 3000, 900);
+function PlacementAgent() {
+  const [i, pick] = useCycle(DESTS.length, 3600, 900);
+  const [events, setEvents] = useState([]);
+  const onEvent = (ev) => { pick(3); setEvents((l) => (ev === null ? [] : [...l, ev].slice(-3))); };
   const k = Math.max(i, 0);
   const d = DESTS[k];
   return (
     <Frame color={COL.placement} icon="placement" eyebrow="Agent 4 · Placement agent"
-      title={<>One ad, many platforms. <em>Each gets the version that fits its rules.</em></>}
-      sub="Every platform has its own shapes and rules. The agent picks the right version for each, checks it against that platform’s rules, then sends it. Click a platform."
-      side={["Keeps a rulebook for every platform we publish to.", "Picks or makes the right version for each one.", "Checks it against that platform’s rules before sending."]}
-      outcome="The same campaign runs everywhere, without breaking any platform’s rules.">
-      <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 18, height: "100%" }}>
-        <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
-          <div className="cap" style={{ fontWeight: 600, marginBottom: 2 }}>One approved ad goes to</div>
-          {DESTS.map(([p, f, , , st], j) => (
-            <button key={p + f} className={`opt ${i === j ? "on" : ""}`} style={{ "--c": COL.placement }} onClick={() => pick(j)}>
+      title={<>Every slot, every platform: <em>the right version, checked against its spec.</em></>}
+      sub="A placement is where the ad appears. The agent makes a version for each booked placement, checks it against that platform’s spec and sends it. Click a placement."
+      side={["Keeps a spec for every placement and platform we publish to.", "Makes the resize for each one from the approved master.", "Simple resizes go out automatically; real layout changes go back to the brand."]}
+      outcome="Every booked placement gets the right ad, with no manual resizing.">
+      <div style={{ display: "grid", gridTemplateColumns: "250px 1fr", gap: 18, height: "100%" }}>
+        <div style={{ display: "grid", gap: 6, alignContent: "start" }}>
+          <div className="cap" style={{ fontWeight: 600, marginBottom: 2 }}>Booked placements</div>
+          {DESTS.map(([p, f, , , , st], j) => (
+            <button key={p + f} className={`opt ${i === j ? "on" : ""}`} style={{ "--c": COL.placement, padding: "8px 10px" }} onClick={() => pick(j)}>
               <span className="ic">{j + 1}</span>
-              <span style={{ flex: 1, minWidth: 0 }}><span className="lbl" style={{ display: "block" }}>{p}</span><span className="cap" style={{ fontSize: 12.5 }}>{f}</span></span>
-              <span style={{ fontSize: 12, fontWeight: 600, color: st === "Sent" ? "#148a5b" : COL.people, whiteSpace: "nowrap" }}>{st === "Sent" ? "✓ Sent" : "Brand"}</span>
+              <span style={{ flex: 1, minWidth: 0 }}><span className="lbl" style={{ display: "block", fontSize: 14 }}>{f}</span><span className="cap" style={{ fontSize: 12 }}>{p}</span></span>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: st === "Sent" ? "#148a5b" : COL.people }}>{st === "Sent" ? "✓" : "Brand ✓"}</span>
             </button>
           ))}
-          <div className="cap" style={{ fontSize: 12, marginTop: 4 }}>Rules shown are examples of what each platform asks for.</div>
+          <div className="cap" style={{ fontSize: 12, marginTop: 2 }}>Specs shown are examples of what each platform asks for.</div>
         </div>
         <AnimatePresence mode="wait">
           <motion.div key={k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}
-            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, alignItems: "center" }}>
-            <div style={{ display: "grid", placeItems: "center" }}>
-              <div style={{ width: { tall: 200, mrec: 300, story: 170, video: 330, strip: 330 }[d[2]] }}>
-                <Ad size={d[2]} state="final" />
-              </div>
-            </div>
+            style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 20, alignItems: "center" }}>
+            <div style={{ display: "grid", placeItems: "center" }}><SlotPreview k={d[2]} onEvent={onEvent} /></div>
             <div style={{ display: "grid", gap: 10 }}>
-              <div><div className="lbl" style={{ fontSize: 17 }}>{d[0]}</div><div className="cap">{d[1]}</div></div>
+              <div><div className="lbl" style={{ fontSize: 18 }}>{d[1]}</div><div className="cap">{d[0]}</div></div>
               <div className="card flat pad" style={{ display: "grid", gap: 8 }}>
-                <div className="cap" style={{ fontWeight: 600 }}>This platform’s rules</div>
-                {d[3].map((r, j) => (
+                <div className="cap" style={{ fontWeight: 600 }}>This placement’s spec</div>
+                {d[4].map((r, j) => (
                   <motion.div key={r} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + j * 0.18 }} style={{ display: "flex", gap: 8, fontSize: 14.5 }}>
                     <span className="ok">✓</span>{r}
                   </motion.div>
                 ))}
               </div>
-              <div className="card flat" style={{ padding: "10px 14px", display: "flex", justifyContent: "space-between", gap: 10 }}>
-                <span className="tag">AD-0042-{{ tall: "IN320", mrec: "MR300", story: "IG916", video: "YT15", strip: "GD320" }[d[2]]}</span>
-                <span style={{ fontSize: 13.5, fontWeight: 600, color: d[4] === "Sent" ? "#148a5b" : COL.people }}>{d[4] === "Sent" ? "✓ Sent" : "Waiting for the brand"}</span>
+              <div className="card flat" style={{ padding: "10px 14px", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                <span className="tag">AD-0042-{d[3]}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: d[5] === "Sent" ? "#148a5b" : COL.people }}>{d[5] === "Sent" ? "✓ Sent to the ad server" : "✓ Brand approved, sent"}</span>
+                {d[2] === "scratch" && events.length > 0 && <span className="mono" style={{ width: "100%", color: COL.placement }}>{events.join("  ·  ")}</span>}
               </div>
             </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </Frame>
+  );
+}
+
+/* ================================================================ Line items */
+const C_B = { headline: "Two burgers. One price.", badge: false };
+const C_C = { kicker: "Hungry?", headline: "Hot in 30.", light: true, badge: false };
+const C_LUNCH = { kicker: "Lunch break?", headline: "Lunch, sorted.", price: "₹149", priceLabel: "LUNCH", light: true, badge: true };
+export const LINE_ITEMS = [
+  { id: "LI-01", name: "Full screen · match nights", where: "Affinity apps · 320×480", target: ["Mumbai", "18–30", "Match live"], flight: "Fri–Sun, 7–11 pm", rotation: "Even in week 1, then optimised",
+    creatives: [["AD-0042-IN320", "Concept A", {}, 50, "Night background on match days only"], ["AD-0043-IN320", "Concept B", C_B, 25, null], ["AD-0044-IN320", "Concept C", C_C, 25, null]] },
+  { id: "LI-02", name: "Article box · all week", where: "Affinity apps · 300×250", target: ["Mumbai", "18–30"], flight: "Every day, 3 weeks", rotation: "DCO template picks per viewer",
+    creatives: [["TPL-0042", "DCO template · 24 combinations", C_LUNCH, 100, "Offers bound to the menu feed"]] },
+  { id: "LI-03", name: "Full screen · Hindi-language apps", where: "Affinity apps · 320×480", target: ["App language: Hindi", "Mumbai", "18–30"], flight: "Fri–Sun, 7–11 pm", rotation: "Even", lang: true,
+    creatives: [["AD-0042-IN320-HI", "Concept A · Hindi", {}, 50, "Hindi copy approved by the brand"], ["AD-0043-IN320-HI", "Concept B · Hindi", C_B, 50, null]] },
+  { id: "LI-04", name: "Homepage strip", where: "Affinity apps · 320×50", target: ["Mumbai"], flight: "Match days", rotation: "Single creative",
+    creatives: [["AD-0042-BN320", "Concept A · strip", {}, 100, "Brand approved: no product shot"]] },
+];
+function LineItems() {
+  const [i, pick] = useCycle(LINE_ITEMS.length, 4800, 900);
+  const k = Math.max(i, 0);
+  const L = LINE_ITEMS[k];
+  return (
+    <Frame color={COL.placement} icon="placement" eyebrow="Agent 4 · Placement agent · Trafficking"
+      title={<>From booking to line items: <em>the right creative on the right line item.</em></>}
+      sub="Every booked placement becomes a line item on the ad server: who sees it, when, and at what size. The agent attaches the matching creatives and sets how they rotate. Click a line item."
+      side={["Turns each booking into a line item: targeting, dates, size.", "Attaches creatives that match the size and spec, with a rotation rule.", "Keeps the ad server in sync when a creative changes or is paused."]}
+      outcome="The right creative on the right line item, with no manual trafficking.">
+      <div style={{ display: "grid", gridTemplateColumns: "270px 1fr", gap: 18, height: "100%" }}>
+        <div style={{ display: "grid", gap: 6, alignContent: "start" }}>
+          <div className="card flat" style={{ padding: "10px 12px" }}>
+            <div className="cap" style={{ fontSize: 12 }}>Order</div>
+            <div className="lbl">Bombay Bun Co. · Match-night combo</div>
+            <div className="cap" style={{ fontSize: 12 }}>3 weeks · 4 line items · 7 creatives</div>
+          </div>
+          {LINE_ITEMS.map((x, j) => (
+            <button key={x.id} className={`opt ${i === j ? "on" : ""}`} style={{ "--c": COL.placement, padding: "8px 10px" }} onClick={() => pick(j)}>
+              <span className="ic" style={{ width: 40, fontSize: 11 }}>{x.id}</span>
+              <span style={{ flex: 1, minWidth: 0 }}><span className="lbl" style={{ display: "block", fontSize: 13.5 }}>{x.name}</span><span className="cap" style={{ fontSize: 12 }}>{x.where}</span></span>
+            </button>
+          ))}
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ display: "grid", gap: 10, alignContent: "start" }}>
+            <div className="card flat pad" style={{ display: "grid", gap: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                <div><span className="tag">{L.id}</span> <b style={{ fontSize: 16, marginLeft: 6 }}>{L.name}</b></div>
+                <span className="pill" style={{ background: "#e7f6ee", color: "#148a5b" }}>✓ Synced to the ad server</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "90px 1fr", gap: "6px 10px", fontSize: 14 }}>
+                <span className="cap" style={{ fontWeight: 600 }}>Targeting</span><span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{L.target.map((t) => <span key={t} className="pill" style={L.lang && t.startsWith("App language") ? { background: "#efedff", color: "#5141c9" } : undefined}>{t}</span>)}</span>
+                <span className="cap" style={{ fontWeight: 600 }}>Flight</span><span>{L.flight}</span>
+                <span className="cap" style={{ fontWeight: 600 }}>Rotation</span><span><b>{L.rotation}</b></span>
+              </div>
+            </div>
+            <div className="card flat" style={{ padding: "6px 14px" }}>
+              <div className="cap" style={{ fontWeight: 600, padding: "6px 0" }}>Creatives on this line item</div>
+              {L.creatives.map(([id, label, copy, w, note], j) => (
+                <motion.div key={id} className="row" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + j * 0.12 }} style={{ gap: 12 }}>
+                  <div style={{ width: 66, flex: "none" }}><Ad size="mrec" state="final" copy={copy} style={{ boxShadow: "none", borderRadius: 4 }} /></div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14 }}><b>{label}</b> <span className="mono" style={{ fontSize: 11.5, color: "var(--muted)" }}>{id}</span></div>
+                    {note && <div className="cap" style={{ fontSize: 12.5 }}>{note}</div>}
+                  </div>
+                  <div style={{ width: 120, flex: "none" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}><span className="cap">Weight</span><b>{w}%</b></div>
+                    <div style={{ height: 6, borderRadius: 4, background: "var(--soft)", overflow: "hidden" }}><motion.div initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={{ duration: 0.8, delay: 0.3 }} style={{ height: "100%", background: COL.placement }} /></div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+            {L.lang ? (
+              <Note color={COL.people}><b>Two ways to run a second language.</b> As its own line item (shown): clean reporting and its own budget. Or one line item with the Hindi creative targeted to Hindi apps: less trafficking, mixed reporting.</Note>
+            ) : (
+              <div className="cap">Creatives are matched to line items by size and spec, so a 320×480 creative can only go on a 320×480 line item.</div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -822,22 +864,22 @@ const VIEWERS = [
   {
     who: "Office worker", when: "Tuesday, 1:10 pm", sig: ["Weekday lunch hour", "Ordered before: no", "Match live: no"],
     copy: { kicker: "Lunch break?", headline: "Lunch, sorted.", price: "₹149", priceLabel: "LUNCH", light: true, badge: true },
-    slots: [["Kicker", "Lunch break?", "Time-of-day rule"], ["Headline", "Lunch, sorted.", "Variant H2"], ["Offer", "₹149 lunch combo", "Menu feed, lunch items"], ["Background", "Daylight", "No live match"], ["CTA", "Order now", "Test winner"]],
+    slots: [["Kicker", "Lunch break?", "Time-of-day rule"], ["Headline", "Lunch, sorted.", "Variant H2"], ["Offer", "₹149 lunch combo", "Menu feed, lunch items"], ["Background", "Daylight", "No live match"], ["CTA", "Order now", "Test winner"], ["Language", "English", "App language"]],
   },
   {
     who: "Student", when: "Saturday, 9:40 pm", sig: ["Match live: yes", "Age band: 18–24", "Ordered before: yes"],
     copy: {},
-    slots: [["Kicker", "Match night?", "Live-match rule"], ["Headline", "Dinner’s sorted.", "Variant H1"], ["Offer", "₹199 combo", "Menu feed, combos"], ["Background", "Stadium at night", "Live-match rule"], ["CTA", "Order now", "Test winner"]],
+    slots: [["Kicker", "Match night?", "Live-match rule"], ["Headline", "Dinner’s sorted.", "Variant H1"], ["Offer", "₹199 combo", "Menu feed, combos"], ["Background", "Stadium at night", "Live-match rule"], ["CTA", "Order now", "Test winner"], ["Language", "English", "App language"]],
   },
   {
     who: "Family", when: "Sunday, 7:00 pm", sig: ["Weekend dinner", "Basket size: large", "Match live: no"],
     copy: { kicker: "Family night?", headline: "Feeds four.", price: "₹699", priceLabel: "FAMILY", light: true, badge: true, cta: "Order for 4" },
-    slots: [["Kicker", "Family night?", "Weekend rule"], ["Headline", "Feeds four.", "Variant H3"], ["Offer", "₹699 family box", "Menu feed, family items"], ["Background", "Daylight", "No live match"], ["CTA", "Order for 4", "Audience rule"]],
+    slots: [["Kicker", "Family night?", "Weekend rule"], ["Headline", "Feeds four.", "Variant H3"], ["Offer", "₹699 family box", "Menu feed, family items"], ["Background", "Daylight", "No live match"], ["CTA", "Order for 4", "Audience rule"], ["Language", "English", "App language"]],
   },
   {
     who: "Lapsed customer", when: "Thursday, 8:15 pm", sig: ["Last order: 35 days ago", "Match live: no", "Saved offers: none"],
     copy: { kicker: "Miss us?", headline: "Your combo’s back.", price: "₹199", priceLabel: "+FRIES", badge: true, cta: "Reorder" },
-    slots: [["Kicker", "Miss us?", "Win-back rule"], ["Headline", "Your combo’s back.", "Variant H4"], ["Offer", "₹199 + free fries", "Win-back offer"], ["Background", "Evening", "Time-of-day rule"], ["CTA", "Reorder", "Audience rule"]],
+    slots: [["Kicker", "Miss us?", "Win-back rule"], ["Headline", "Your combo’s back.", "Variant H4"], ["Offer", "₹199 + free fries", "Win-back offer"], ["Background", "Evening", "Time-of-day rule"], ["CTA", "Reorder", "Audience rule"], ["Language", "English", "App language"]],
   },
 ];
 function DCO() {
@@ -847,7 +889,7 @@ function DCO() {
   return (
     <Frame color={COL.placement} icon="placement" eyebrow="Placement agent · Dynamic creative (DCO)"
       title={<>One template, <em>the right version for each viewer.</em></>}
-      sub="With DCO the ad is put together at the moment it is served, from parts the studio and brand already approved: headline, visual, offer and CTA. Pick a viewer."
+      sub="With DCO the ad is put together at the moment it is served, from parts the studio and brand already approved: headline, visual, offer, CTA and language. Pick a viewer."
       side={["Builds each ad from approved parts only, never new copy or images.", "Picks parts by rules (time, live match, audience) and by what’s winning.", "Gives every combination its own ID, so results stay traceable."]}
       outcome="The right message for each viewer, without making thousands of ads by hand.">
       <div style={{ display: "grid", gridTemplateColumns: "210px 1fr 270px", gap: 16, height: "100%" }}>
@@ -883,7 +925,7 @@ function DCO() {
           <div className="card flat pad">
             <div className="lbl" style={{ marginBottom: 4 }}>The parts library</div>
             <div className="cap" style={{ fontSize: 12.5, marginBottom: 8 }}>All approved once, by the studio and the brand</div>
-            {[["Headlines", 4], ["Kickers", 5], ["Backgrounds", 3], ["Offers (from the menu feed)", 12], ["CTAs", 3]].map(([a, b]) => (
+            {[["Headlines", 4], ["Kickers", 5], ["Backgrounds", 3], ["Offers (from the menu feed)", 12], ["CTAs", 3], ["Languages", 2]].map(([a, b]) => (
               <div key={a} className="row" style={{ fontSize: 13, padding: "5px 0" }}><span>{a}</span><b>{b}</b></div>
             ))}
           </div>
@@ -946,7 +988,7 @@ function InsightsAgent() {
                     </motion.div>
                   ))}
                 </div>
-                <div className="cap">Illustrative numbers. Each one can be cut by ad ID, placement, platform and audience.</div>
+                <div className="cap">Illustrative numbers. Each one can be cut by ad ID, placement, platform, audience and language.</div>
               </div>
             )}
             {k === 1 && (
@@ -1066,8 +1108,8 @@ export const SLIDES = [
   { id: "checker", label: "Checker", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The agent never writes legal copy."] },
   { id: "scoring", label: "Scoring", C: ScoringAgent, notes: ["Two scores, two questions: will it pass review, and how close is it to what worked before. Must-pass rules are never averaged into a score.", "The suggestion goes to the studio before the brand sees the ad. That’s why the brand approves in one round.", "With little past data the confidence is low, and we say so."] },
   { id: "approve", label: "Approve", C: Approve, notes: ["Collaboration scope: roles, comments and version history first. Live co-editing can come later.", "The creative score flagged the small price, so the studio fixed it before the brand saw it."] },
-  { id: "placement", label: "Placement", C: PlacementAgent, notes: ["Invite them to try the scratch card. Interactive ads report scratches and taps as well as clicks.", "Rule: simple resizes are approved automatically; real layout changes go back to the brand."] },
-  { id: "platforms", label: "Platforms", C: Platforms, notes: ["One approved ad, many destinations. Each platform has its own shapes and rules, so the agent keeps a rulebook per platform.", "The small banner drops the product photo, so the brand approves it; everything else goes out automatically."] },
+  { id: "placement", label: "Placement", C: PlacementAgent, notes: ["One approved master, a version for each booked placement on each platform. Each platform has its own spec, so the agent keeps one per placement.", "Invite them to try the scratch card: it reports scratches and taps as well as clicks.", "The homepage strip drops the product shot, so the brand approves it; simple resizes go out on their own."] },
+  { id: "lineitems", label: "Line items", C: LineItems, notes: ["This is trafficking: every booking becomes a line item with targeting, flight dates and size, and creatives are attached with a rotation rule.", "Rotation options: even split while testing, weighted, optimised once there’s data, or one DCO template that picks per viewer.", "Language trade-off: a separate line item for Hindi gives clean reporting and its own budget; creative-level language targeting on one line item means less trafficking but mixed reporting.", "From my Voiro work: most trafficking errors are size or flight-date mismatches, which is why matching is by size and spec and creative-level dates are explicit."] },
   { id: "dco", label: "DCO", C: DCO, notes: ["DCO builds the ad at serve time from approved parts. Generation happens earlier, before approval; DCO never writes new copy or images.", "Three ways to choose parts: fixed rules (time, live match), audience rules (lapsed customers), and optimisation (shift traffic to the winning headline, keep some for testing).", "Depth points: offers come from the menu feed, so a sold-out item stops serving; every part is checked once and every combination is checked for fit; each combination gets its own ID so we can report by element; cap combinations so each gets enough views to learn from; watch frequency for fatigue."] },
   { id: "insights", label: "Insights", C: InsightsAgent, notes: ["Performance campaigns: impressions, CTR, orders, cost per order, return on ad spend, frequency. Branding: reach, viewability, video completion, interaction rate, time spent, ad recall from a survey.", "Every result carries the ad ID. For video there’s an industry standard ID; for display the ID lives in the ad’s own tracking links, and re-uploaded files are matched.", "Caveat: the winner also had the price badge, so the next test changes only the headline."] },
   { id: "plan", label: "Plan", C: Plan, notes: ["Phase 1 earns trust on work the studio already does.", "Close on the first 30 days: sit with the teams and pick the first number together."] },
