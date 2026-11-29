@@ -56,11 +56,18 @@ function Defs({ uid }) {
   );
 }
 
-export default function Ad({ state = "final", size = "mrec", showZone = false, className, style }) {
+export default function Ad({ state = "final", size = "mrec", showZone = false, copy = {}, className, style }) {
   const uid = useId().replace(/:/g, "");
   const [w, h] = SIZES[size];
   const draft = state === "draft";
-  const night = state === "final";
+  const night = copy.light ? false : state === "final";
+  const K = copy.kicker ?? "Match night?";
+  const H = copy.headline ?? "Dinner’s sorted.";
+  const SUB = copy.sub ?? null;
+  const CTA = copy.cta ?? "Order now";
+  const PRICE = copy.price ?? "₹199";
+  const PLABEL = copy.priceLabel ?? "COMBO";
+  const showBadge = copy.badge ?? night;
   const ink = night ? "#F7EBDD" : "#2A1A12";
   const accent = night ? "#F2B04A" : "#B8432C";
   const bg = night ? `url(#night-${uid})` : `url(#light-${uid})`;
@@ -87,15 +94,15 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
   const cta = (x, y, cw, ch, fs) => (
     <g>
       <rect x={x} y={y} width={cw} height={ch} rx={ch / 2} fill={night ? "#F2B04A" : "#2A1A12"} />
-      <text x={x + cw / 2} y={y + ch / 2 + fs * 0.36} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={fs} fill={night ? "#1E1412" : "#F6E7D3"}>Order now</text>
+      <text x={x + cw / 2} y={y + ch / 2 + fs * 0.36} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={fs} fill={night ? "#1E1412" : "#F6E7D3"}>{CTA}</text>
     </g>
   );
   const badge = (cx, cy, r) => (
     <g>
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="#F2B04A" strokeWidth="1.5" />
       <circle cx={cx} cy={cy} r={r - 4} fill="#F2B04A" />
-      <text x={cx} y={cy + r * 0.08} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * 0.56} fill="#1E1412">₹199</text>
-      <text x={cx} y={cy + r * 0.48} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * 0.26} letterSpacing="1.2" fill="#1E1412">COMBO</text>
+      <text x={cx} y={cy + r * 0.08} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * (PRICE.length > 4 ? 0.46 : 0.56)} fill="#1E1412">{PRICE}</text>
+      <text x={cx} y={cy + r * 0.48} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * 0.26} letterSpacing="1.2" fill="#1E1412">{PLABEL}</text>
     </g>
   );
 
@@ -107,12 +114,12 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         {bokeh}
         {draft ? mono(270, 30, 14) : lockup(16, 30)}
         <text x="18" y="76" fontFamily={F} fontWeight="500" fontSize="16" fill={ink} opacity="0.8">
-          {draft ? <><tspan fill="#C0261A" fontWeight="700">Damn,</tspan> match night?</> : "Match night?"}
+          {draft ? <><tspan fill="#C0261A" fontWeight="700">Damn,</tspan> match night?</> : K}
         </text>
-        <text x="18" y="104" fontFamily={F} fontWeight="700" fontSize="27" letterSpacing="-0.6" fill={ink}>Dinner’s sorted.</text>
-        <text x="18" y="126" fontFamily={F} fontWeight="500" fontSize="11.5" fill={ink} opacity="0.75">Burger, fries and a drink{night ? "" : ", ₹199"}.</text>
+        <text x="18" y="104" fontFamily={F} fontWeight="700" fontSize={H.length > 17 ? 22 : 27} letterSpacing="-0.6" fill={ink}>{H}</text>
+        <text x="18" y="126" fontFamily={F} fontWeight="500" fontSize="11.5" fill={ink} opacity="0.75">{SUB ?? `Burger, fries and a drink${showBadge ? "" : ", ₹199"}.`}</text>
         <Burger x={150} y={110} s={1.42} uid={uid} tinted={draft} />
-        {night && badge(110, 160, 25)}
+        {showBadge && badge(110, 160, 25)}
         {cta(18, 190, 100, 30, 12.5)}
         {!draft && <text x="18" y="241" fontFamily={F} fontSize="7.5" fill={ink} opacity="0.6">*₹199 combo. Taxes extra. T&amp;Cs apply.</text>}
         {showZone && <rect x="230" y="1" width="69" height="54" rx="4" fill="#EF6B4F" fillOpacity="0.12" stroke="#EF6B4F" strokeWidth="1.5" strokeDasharray="5 4" />}
@@ -124,11 +131,11 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         <rect width={w} height={h} fill={bg} />
         {bokeh}
         {lockup(w / 2 - 62, 36, 13)}
-        <text x={w / 2} y="96" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="19" fill={ink} opacity="0.8">Match night?</text>
-        <text x={w / 2} y="134" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize="36" letterSpacing="-0.8" fill={ink}>Dinner’s sorted.</text>
-        <text x={w / 2} y="160" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="13" fill={ink} opacity="0.75">Burger, fries and a drink{night ? "" : ", ₹199"}.</text>
+        <text x={w / 2} y="96" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="19" fill={ink} opacity="0.8">{K}</text>
+        <text x={w / 2} y="134" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={H.length > 17 ? 28 : 36} letterSpacing="-0.8" fill={ink}>{H}</text>
+        <text x={w / 2} y="160" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="13" fill={ink} opacity="0.75">{SUB ?? `Burger, fries and a drink${showBadge ? "" : ", ₹199"}.`}</text>
         <Burger x={50} y={200} s={2.2} uid={uid} tinted={draft} />
-        {night && badge(62, 196, 30)}
+        {showBadge && badge(62, 196, 30)}
         {cta(w / 2 - 74, 404, 148, 40, 15)}
         {!draft && <text x={w / 2} y="466" textAnchor="middle" fontFamily={F} fontSize="9" fill={ink} opacity="0.6">*₹199 combo. Taxes extra. T&amp;Cs apply.</text>}
       </>
@@ -139,10 +146,10 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         <rect width={w} height={h} fill={bg} />
         {bokeh}
         {lockup(24, 58, 10)}
-        <text x={w / 2} y="104" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="12" fill={ink} opacity="0.8">Match night?</text>
-        <text x={w / 2} y="128" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize="20" letterSpacing="-0.4" fill={ink}>Dinner’s sorted.</text>
+        <text x={w / 2} y="104" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="12" fill={ink} opacity="0.8">{K}</text>
+        <text x={w / 2} y="128" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={H.length > 17 ? 15 : 20} letterSpacing="-0.4" fill={ink}>{H}</text>
         <Burger x={30} y={140} s={1.2} uid={uid} />
-        {night && badge(146, 160, 18)}
+        {showBadge && badge(146, 160, 18)}
         {cta(w / 2 - 50, 262, 100, 28, 11)}
       </>
     );
