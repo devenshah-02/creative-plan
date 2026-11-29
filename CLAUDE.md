@@ -8,8 +8,8 @@ presents it in the last 10–15 minutes of an interview with Vijay Mehta, CTO at
 Advertising, for Director, Product of Affinity's internal **Creative Platform**. It is also sent
 to people who don't work in advertising, so **anyone must be able to follow it without a presenter**.
 
-There are **two tracks**, switched in the top bar or with the W key:
-- **The story** (`src/slides/story.jsx`): the 10-slide narrative plus backup slides.
+There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
+- **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
 - **Product walkthrough** (`src/slides/walkthrough.jsx`): five screens of how the product looks (brief intake, agents at work, shared workspace, platforms, library).
 
 Do not mention mCanvas anywhere. Say "Affinity’s apps" instead.
@@ -20,21 +20,21 @@ Affinity’s apps plus Instagram, YouTube and Google display. Ad ID `AD-0042`; v
 
 **Locked brand assets rule:** the brand’s product photo and logo may be placed and resized, never redrawn, recoloured or cropped. The burger in `Ad.jsx` stands in for the brand’s product photo. In the `draft` state it is recoloured on purpose, so the Checker’s “Locked assets” check has something to fix.
 
-Main slides (ids are URL hashes):
-1. `intro`: what we're building, in one line, with the four agents and three outcomes
+Main slides (ids are URL hashes). There are **five agents**: Creative, Checker, Scoring, Placement, Insights.
+1. `intro`: what we're building in one line, the five agents, three outcomes, “See the product” button
 2. `today`: a brand emails a brief; six manual steps; about 4 days in total
-3. `platform`: one brief, four agents, two human checks; **agent cards are clickable** and jump to the agent slides (story indexes 3, 4, 5, 6, 8)
-4. `creative`: Creative agent; click the six things it takes care of and see them highlighted on the ad
-5. `checker`: Checker agent; seven checks run automatically (file works, words, copying, locked assets, brand rules, publisher rules, legal), problems are found, then fixed (draft → fixed)
-6. `approve`: studio and brand in one shared space; prompt edit, then brand approves in one round
-7. `placement`: Placement agent; click a booked slot to see the ad in context (phone, video, interactive scratch card)
-8. `platforms`: one ad, many platforms; each platform’s rules and the version picked (rules are labelled as examples)
-9. `insights`: Insights agent; tabs for what happened, what worked, what we do next
-10. `plan`: three phases, five metrics, first 30 days
+3. `platform`: one brief, five agents, two human checks, plus the shared-workspace layer; agent cards jump to their slides (indexes 4, 5, 6, 7, 8, 10)
+4. `type`: branding or performance? Signals highlighted in the brief, the agent’s call, and a switch showing how each workflow differs
+5. `creative`: Creative agent; click the six things it takes care of
+6. `checker`: Checker agent; seven checks run in turn, each with a live “what it’s looking for” animation (`ScanViz`), then all fixes applied together
+7. `scoring`: Scoring agent; compliance score 95 and creative score 73 with weights and reasons, plus the suggestion sent to the studio
+8. `approve`: studio and brand in one shared space
+9. `placement`: Placement agent; ad in context per slot, including the scratch card
+10. `platforms`: one ad, many platforms, each platform’s rules (labelled as examples)
+11. `insights`: Insights agent; what happened, what worked, what we do next
+12. `plan`: three phases, five metrics, first 30 days
 
-The `platform` slide also shows the **shared workspace layer** and a button that opens the walkthrough.
-
-Backup slides (`backup: true`, B key): workflows, personalise (Versions), cost, self-serve, first-90.
+Backup slides (`backup: true`, B key): personalise (Versions), cost, self-serve, first-90.
 
 ## 3. File map
 - `src/App.jsx`: deck shell. Fixed 1440×900 canvas scaled to fit the window, nav pills, notes, keys.
@@ -83,8 +83,10 @@ Hotspot boxes in `story.jsx` (`CREATIVE_PARAMS`, `CHECKS`) are in the ad's own c
 - Curly quotes and apostrophes (’ “ ”) in visible text.
 
 ## 6. Design rules
-- Light theme with a liquid background: drifting pastel blobs (`.liquid`) under frosted-glass `.card` panels. Use `.card`, `.card.flat`, `.opt` and `.pill`; don't invent new card styles.
-- Agent colours (`COL` in story.jsx; CSS variables in styles.css): creative `#0e9f8e`, checker `#e0533d`, people `#6c5ce7`, placement `#e08a10`, insights `#2f6fde`.
+- Light “liquid glass” theme: an animated aurora background (`.aurora`: drifting colour orbs, a slow sheen, grain) under frosted-glass `.card` panels with a gradient edge. Corners are large (`--r-lg` 28px, `--r-md` 20px). Use `.card`, `.card.flat`, `.opt`, `.pill` and `.switch2`; don't invent new card styles.
+- Each slide has one side card: “What it does” plus the Outcome. Keep to 3 short bullets.
+- Layout: at 1000px wide and above, the deck is a fixed 1440×900 canvas scaled to fit. Below 1000px the `.mobile` class switches to a natural scrolling layout; inline multi-column grids inside `.stagecard` collapse to one column. Check mobile at 390×844.
+- Agent colours (`COL` in story.jsx; CSS variables in styles.css): creative `#0e9f8e`, checker `#e0533d`, scoring `#d6418f`, people `#6c5ce7`, placement `#e08a10`, insights `#2f6fde`.
 - Fonts: `var(--display)` for headings, `var(--body)` for text, `var(--mono)` for IDs. No emoji.
 - Everything must fit the 1440×900 canvas. Check at 1440×900 and 1280×720; the canvas scales, so nothing should clip.
 

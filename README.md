@@ -1,7 +1,7 @@
 # Creative Platform — a working plan
 
 A clickable, light-theme deck that explains an AI creative platform in plain language:
-a brand sends a brief, four agents (Creative, Checker, Placement, Insights) and two human
+a brand sends a brief, five agents (Creative, Checker, Scoring, Placement, Insights) and two human
 checks (studio and brand) turn it into ready-to-run ads, and results feed the next brief.
 
 Built with React 18, Vite and Framer Motion. Ads are drawn as SVG. The brand
