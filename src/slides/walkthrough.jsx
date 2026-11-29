@@ -109,10 +109,11 @@ function WAgents() {
   const agents = [
     ["creative", "Creative agent", COL.creative, n >= 2 ? "✓ 3 versions drafted, 1m 12s" : "Drafting…"],
     ["checker", "Checker agent", COL.checker, n >= 3 ? "✓ 7 checks, 6 fixed, 18s" : n >= 2 ? "Checking…" : "Waiting"],
-    ["placement", "Placement agent", COL.placement, n >= 8 ? "✓ 5 versions ready" : n >= 3 ? `Making versions… ${Math.min(5, Math.max(0, n - 3))} of 5` : "Waiting"],
+    ["scoring", "Scoring agent", COL.scoring, n >= 4 ? "✓ Compliance 95 · creative 73, one suggestion" : n >= 3 ? "Scoring…" : "Waiting"],
+    ["placement", "Placement agent", COL.placement, n >= 8 ? "✓ 5 versions ready" : n >= 4 ? `Making versions… ${Math.min(5, Math.max(0, n - 3))} of 5` : "Waiting"],
   ];
   const versions = [["tall", "Full screen"], ["mrec", "Article box"], ["story", "Instagram"], ["video", "YouTube"], ["strip", "Google"]];
-  const log = ["Creative agent read the brief and brand kit", "Product photo and logo placed as-is (locked)", "Checker: headline rewritten, terms line added", "Checker: product colours restored to the original", "Placement: small banner needs brand approval"];
+  const log = ["Creative agent read the brief: performance campaign", "Product photo and logo placed as-is (locked)", "Checker: headline rewritten, terms line added", "Checker: product colours restored to the original", "Scoring: suggests showing ₹199 as a badge"];
   return (
     <Frame color={COL.creative} icon="creative" eyebrow="Walkthrough 2 · Agents at work"
       title={<>Watch the agents work, <em>step by step.</em></>}
@@ -131,7 +132,7 @@ function WAgents() {
             ))}
             <div className="card flat" style={{ padding: "10px 12px" }}>
               <div className="cap" style={{ fontWeight: 600, marginBottom: 6 }}>Log</div>
-              {log.map((l, j) => <Reveal key={l} show={n >= j + 2} className="cap" style={{ fontSize: 12, padding: "3px 0" }}>• {l}</Reveal>)}
+              {log.slice(2).map((l, j) => <Reveal key={l} show={n >= j + 2} className="cap" style={{ fontSize: 11.5, padding: "2px 0", lineHeight: 1.35 }}>• {l}</Reveal>)}
             </div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, alignItems: "center" }}>

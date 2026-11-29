@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Ad from "../components/Ad.jsx";
 import ScratchCard from "../components/ScratchCard.jsx";
-import { Frame, Icon, Reveal, useSteps, rise, stagger, ease } from "../components/ui.jsx";
+import { Frame, Icon, Reveal, Count, useSteps, rise, stagger, ease } from "../components/ui.jsx";
 
-export const COL = { creative: "#0e9f8e", checker: "#e0533d", people: "#6c5ce7", placement: "#e08a10", insights: "#2f6fde", ink: "#14161f", grey: "#8b91a3" };
+export const COL = { creative: "#0e9f8e", checker: "#e0533d", scoring: "#d6418f", people: "#6c5ce7", placement: "#e08a10", insights: "#2f6fde", ink: "#14161f", grey: "#8b91a3" };
 const AD_SIZE = { mrec: [300, 250], tall: [320, 480] };
 
 /* ---------- helpers ---------- */
@@ -70,8 +70,8 @@ function Arrow({ dir = "right", color = "#b8bdcc" }) {
 }
 
 /* ================================================================ 1. Intro */
-function Intro() {
-  const agents = [["creative", "Creative agent", "makes the ad", COL.creative], ["checker", "Checker agent", "catches problems", COL.checker], ["people", "Studio and brand", "approve it", COL.people], ["placement", "Placement agent", "fits every slot", COL.placement], ["insights", "Insights agent", "learns what worked", COL.insights]];
+function Intro({ walk }) {
+  const agents = [["creative", "Creative agent", "makes the ad", COL.creative], ["checker", "Checker agent", "catches problems", COL.checker], ["scoring", "Scoring agent", "rates it", COL.scoring], ["people", "Studio and brand", "approve it", COL.people], ["placement", "Placement agent", "fits every slot", COL.placement], ["insights", "Insights agent", "learns what worked", COL.insights]];
   return (
     <div className="frame" style={{ "--c": COL.ink }}>
       <motion.div className="fhead" variants={stagger(0.08, 0.02)} initial="hidden" animate="show">
@@ -105,7 +105,8 @@ function Intro() {
             <div style={{ display: "grid", gap: 10 }}><Ad size="mrec" state="final" /><Ad size="strip" state="final" /></div>
           </motion.div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr) auto", gap: 12, alignItems: "stretch" }}>
+          {walk && <motion.button className="navbtn primary" onClick={walk} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4 }} style={{ order: 4, alignSelf: "center", padding: "14px 20px" }}>See the product →</motion.button>}
           {[["About 1 day", "from brief to live ads, down from about 4", COL.creative], ["Fewer rejections", "problems are fixed before anyone sees them", COL.checker], ["Smarter every time", "results feed straight into the next brief", COL.insights]].map(([a, b, c], i) => (
             <motion.div key={a} className="card flat pad" style={{ borderTop: `3px solid ${c}` }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1 + i * 0.12 }}>
               <div className="num" style={{ fontSize: 22 }}>{a}</div><div className="cap">{b}</div>
@@ -170,16 +171,17 @@ function Today() {
 function Platform({ go, walk }) {
   const nodes = [
     ["brief", "Brief", "The brand’s request", null, COL.grey],
-    ["creative", "Creative agent", "Makes the first draft", 3, COL.creative],
-    ["checker", "Checker agent", "Catches and fixes problems", 4, COL.checker],
-    ["people", "Studio and brand", "Polish and approve", 5, COL.people],
-    ["placement", "Placement agent", "Fits every booked slot", 6, COL.placement],
+    ["creative", "Creative agent", "Makes the first draft", 4, COL.creative],
+    ["checker", "Checker agent", "Catches and fixes problems", 5, COL.checker],
+    ["scoring", "Scoring agent", "Rates it before the brand sees it", 6, COL.scoring],
+    ["people", "Studio and brand", "Polish and approve", 7, COL.people],
+    ["placement", "Placement agent", "Fits every booked slot", 8, COL.placement],
     ["live", "Live", "Ads go live", null, COL.grey],
-    ["insights", "Insights agent", "Learns what worked", 8, COL.insights],
+    ["insights", "Insights agent", "Learns what worked", 10, COL.insights],
   ];
   return (
     <Frame full color={COL.creative} icon="creative" eyebrow="The platform"
-      title={<>One brief, <em>four agents</em> and two human checks.</>}
+      title={<>One brief, <em>five agents</em> and two human checks.</>}
       sub="An agent is AI that does one job on its own. People still make the decisions that need judgment. Click any agent to see its work.">
       <div style={{ display: "grid", gap: 26, height: "100%", alignContent: "center" }}>
         <div style={{ display: "flex", alignItems: "stretch", gap: 6 }}>
@@ -188,7 +190,7 @@ function Platform({ go, walk }) {
               <motion.button onClick={() => target && go(target)} disabled={!target}
                 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.12, duration: 0.5, ease }}
                 whileHover={target ? { y: -4 } : undefined}
-                className="card" style={{ flex: 1, minWidth: 0, padding: "16px 12px", textAlign: "left", cursor: target ? "pointer" : "default", borderTop: `4px solid ${c}`, background: target ? "#fff" : "#f8f9fb", display: "grid", gap: 8, alignContent: "start" }}>
+                className="card" style={{ flex: 1, minWidth: 0, padding: "14px 10px", textAlign: "left", cursor: target ? "pointer" : "default", borderTop: `4px solid ${c}`, background: target ? "#fff" : "#f8f9fb", display: "grid", gap: 8, alignContent: "start" }}>
                 <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: `color-mix(in srgb, ${c} 12%, white)`, color: c, padding: 6 }}><Icon name={ic} /></span>
                 <span className="lbl" style={{ fontSize: 15 }}>{name}</span>
                 <span className="cap">{job}</span>
@@ -270,69 +272,329 @@ function CreativeAgent() {
   );
 }
 
+/* ================================================================ Branding or performance */
+const TYPES = {
+  performance: {
+    label: "Performance", color: "#e08a10",
+    rows: [["Goal", "Get people to order now"], ["What gets made", "Banners, product ads, short video"], ["How many versions", "Dozens to thousands"], ["Who reviews", "Rules check every version; people check a sample"], ["Success is", "Clicks, orders and return on spend"]],
+  },
+  branding: {
+    label: "Branding", color: "#6c5ce7",
+    rows: [["Goal", "Make people remember the brand"], ["What gets made", "Interactive ads, video, hero images"], ["How many versions", "A few, carefully made"], ["Who reviews", "People review every ad"], ["Success is", "Interaction, time spent, brand recall"]],
+  },
+};
+function TypeSlide() {
+  const words = [["match-night combo", null], ["₹199", "performance"], ["order", "performance"], ["on match nights", "performance"], ["launching", "branding"]];
+  const n = useSteps([700, 1300, 1900, 2500, 3100, 3900]);
+  const [t, setT] = useState("performance");
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    if (manual) return undefined;
+    const a = setTimeout(() => setT("branding"), 7000);
+    const b = setTimeout(() => setT("performance"), 11000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [manual]);
+  const T = TYPES[t];
+  const pick = (k) => { setManual(true); setT(k); };
+  return (
+    <Frame color={COL.people} icon="creative" eyebrow="Before drafting · Creative agent"
+      title={<>First question: is this a <em>branding</em> ad or a <em>performance</em> ad?</>}
+      sub="The Creative agent reads the brief and decides. The answer changes what gets made, how it’s reviewed and how success is measured."
+      side={["Reads the goal in the brief: sales now, or remembering the brand.", "Picks the matching workflow before drafting anything.", "Asks a person when the brief is unclear."]}
+      outcome="The right kind of ad from the first draft.">
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.15fr", gap: 18, height: "100%" }}>
+        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <div className="card flat pad">
+            <div className="cap" style={{ fontWeight: 600, marginBottom: 6 }}>Signals the agent found in the brief</div>
+            <div style={{ fontSize: 15.5, lineHeight: 1.9 }}>
+              We’re <Mark on={n >= 5} kind="branding">launching</Mark> a <Mark on={n >= 1}>match-night combo</Mark> at <Mark on={n >= 2} kind="performance">₹199</Mark>. We want app users to <Mark on={n >= 3} kind="performance">order</Mark> <Mark on={n >= 4} kind="performance">on match nights</Mark>.
+            </div>
+          </div>
+          <Reveal show={n >= 6} className="card flat pad" style={{ borderLeft: `4px solid ${TYPES.performance.color}` }}>
+            <div className="cap">The agent’s call</div>
+            <div className="num" style={{ fontSize: 26 }}>Performance</div>
+            <div className="cap" style={{ fontSize: 14 }}>Three signals point to orders now; one to awareness. A person confirms if the signals are close.</div>
+          </Reveal>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <span className="pill" style={{ background: "#fff3dd", color: "#8a5300" }}>Performance signal</span>
+            <span className="pill" style={{ background: "#efedff", color: "#5141c9" }}>Branding signal</span>
+          </div>
+        </div>
+        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <div className="switch2" style={{ justifySelf: "start" }}>
+            <span className="knob" style={{ transform: t === "branding" ? "translateX(100%)" : "translateX(0)" }} />
+            <button className={t === "performance" ? "on" : ""} onClick={() => pick("performance")}>Performance</button>
+            <button className={t === "branding" ? "on" : ""} onClick={() => pick("branding")}>Branding</button>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div key={t} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease }} style={{ display: "grid", gap: 12 }}>
+              <div className="card flat" style={{ padding: "4px 16px", borderTop: `4px solid ${T.color}` }}>
+                {T.rows.map(([k, v]) => <div key={k} className="row" style={{ fontSize: 14.5 }}><span className="cap" style={{ fontWeight: 600, minWidth: 130 }}>{k}</span><span style={{ flex: 1 }}>{v}</span></div>)}
+              </div>
+              {t === "performance" ? (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 0.62fr", gap: 10, alignItems: "center", width: "min(100%, 400px)" }}>
+                  <Ad size="mrec" state="final" /><Ad size="mrec" state="fixed" /><Ad size="story" state="final" />
+                  <span className="cap" style={{ gridColumn: "1 / -1" }}>Many versions, plus product ads for 40 menu items</span>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "0.55fr 1fr", gap: 10, alignItems: "center", width: "min(100%, 400px)" }}>
+                  <Ad size="tall" state="final" /><Ad size="video" state="final" />
+                  <span className="cap" style={{ gridColumn: "1 / -1" }}>A few rich pieces, each reviewed by people</span>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+function Mark({ on, kind, children }) {
+  const bg = kind === "performance" ? "#ffe2b0" : kind === "branding" ? "#e2ddff" : "#e6e8ef";
+  return <motion.span animate={{ backgroundColor: on ? bg : "rgba(0,0,0,0)" }} transition={{ duration: 0.4 }} style={{ padding: "2px 6px", borderRadius: 7, fontWeight: on ? 600 : 400 }}>{children}</motion.span>;
+}
+
 /* ================================================================ 5. Checker agent */
 const CHECKS = [
-  ["File works", "The click link was typed into the code, so clicks wouldn’t be counted.", "Link fixed, so every click is counted.", [14, 186, 108, 38], [14, 186, 108, 38], "fixed"],
-  ["Words", "“Damn” isn’t allowed on family apps.", "Headline rewritten.", [12, 58, 200, 52], [12, 58, 200, 52], "fixed"],
-  ["Copying", "Compared with competitor ads and stock images.", "Original. Nothing to fix.", [0, 0, 300, 250], [0, 0, 300, 250], "pass"],
-  ["Locked assets", "The AI recoloured the brand’s product photo.", "Original photo restored, exactly as supplied.", [146, 100, 152, 138], [146, 100, 152, 138], "fixed"],
-  ["Brand rules", "The logo was too close to the edge.", "Logo given more space.", [254, 14, 32, 32], [12, 16, 130, 30], "fixed"],
-  ["Publisher rules", "The logo sat where the app’s own logo goes.", "Logo moved to the top-left.", [228, 0, 72, 56], [12, 16, 130, 30], "fixed"],
-  ["Legal", "The price was shown without terms.", "Terms line added.", [10, 230, 280, 16], [10, 230, 280, 16], "fixed"],
+  ["File works", "Opening the file, measuring its size and testing the click link", "The click link was typed into the code, so clicks wouldn’t be counted.", "Link fixed, so every click is counted.", [14, 186, 108, 38], [14, 186, 108, 38], "fixed"],
+  ["Words", "Reading every word, including text inside the image", "“Damn” isn’t allowed on family apps.", "Headline rewritten.", [12, 58, 200, 52], [12, 58, 200, 52], "fixed"],
+  ["Copying", "Comparing with competitor ads and stock images", "Closest match is 8% similar: original.", "Nothing to fix.", [0, 0, 300, 250], [0, 0, 300, 250], "pass"],
+  ["Locked assets", "Comparing the product photo with the brand’s original", "The AI recoloured the brand’s product photo.", "Original photo restored, exactly as supplied.", [146, 100, 152, 138], [146, 100, 152, 138], "fixed"],
+  ["Brand rules", "Measuring colours, font and space around the logo", "The logo was too close to the edge.", "Logo given more space.", [254, 14, 32, 32], [12, 16, 130, 30], "fixed"],
+  ["Publisher rules", "Checking the app’s reserved areas and size rules", "The logo sat where the app’s own logo goes.", "Logo moved to the top-left.", [228, 0, 72, 56], [12, 16, 130, 30], "fixed"],
+  ["Legal", "Looking for terms next to every price", "The price was shown without terms.", "Terms line added.", [10, 230, 280, 16], [10, 230, 280, 16], "fixed"],
 ];
+const STEP_MS = 1500;
+function BurgerThumb({ tint }) {
+  return (
+    <svg viewBox="0 0 100 86" width="78" style={{ filter: tint ? "hue-rotate(-40deg) saturate(1.5)" : undefined }}>
+      <ellipse cx="50" cy="80" rx="46" ry="5" fill="#000" opacity=".2" /><path d="M6 64 H94 Q94 80 78 80 H22 Q6 80 6 64 Z" fill="#c47a35" />
+      <rect x="4" y="50" width="92" height="16" rx="8" fill="#4e2814" /><path d="M6 48 H94 L80 60 L50 54 L20 58 Z" fill="#f5b52e" />
+      <path d="M2 42 Q26 34 50 41 Q74 34 98 42 L98 45 L2 45 Z" fill="#5fa83c" /><path d="M4 40 Q4 6 50 4 Q96 6 96 40 Z" fill="#e39a4c" />
+    </svg>
+  );
+}
+function ScanViz({ k, done }) {
+  const box = { position: "relative", overflow: "hidden", borderRadius: 14, background: "rgba(255,255,255,.9)", boxShadow: "inset 0 0 0 1px rgba(16,19,34,.08)", padding: 12, minHeight: 116, "--c": COL.checker };
+  const res = (t, bad = true) => <motion.span initial={{ opacity: 0 }} animate={{ opacity: done ? 1 : 0 }} style={{ fontWeight: 700, fontSize: 13, color: bad ? COL.checker : "#148a5b" }}>{t}</motion.span>;
+  let inner = null;
+  if (k === 0) inner = (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div className="mono" style={{ fontSize: 12, lineHeight: 1.7, color: "var(--muted)" }}>
+        <div>&lt;div id="ad"&gt; … &lt;/div&gt;</div>
+        <div style={{ color: done ? COL.checker : undefined, fontWeight: done ? 700 : 400 }}>window.open("bombaybun.example/order")</div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
+        <span className="cap" style={{ minWidth: 70 }}>File size</span>
+        <div style={{ flex: 1, height: 8, borderRadius: 5, background: "var(--soft)", overflow: "hidden" }}><motion.div initial={{ width: 0 }} animate={{ width: "79%" }} transition={{ duration: 1 }} style={{ height: "100%", background: "#148a5b" }} /></div>
+        <span className="cap">118 / 150 KB</span>
+      </div>
+      {res("Click link hard-coded")}
+    </div>
+  );
+  if (k === 1) {
+    const w = ["Damn,", "match", "night?", "Dinner’s", "sorted.", "Burger,", "fries", "drink,", "₹199", "Order", "now"];
+    inner = (
+      <div style={{ display: "grid", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+          {w.map((x, j) => (
+            <motion.span key={x} initial={{ backgroundColor: "#eef0f5", color: "#535a70" }}
+              animate={{ backgroundColor: j === 0 ? "#ffe1dc" : "#e3f5ec", color: j === 0 ? COL.checker : "#148a5b" }}
+              transition={{ delay: 0.1 + j * 0.09, duration: 0.2 }} style={{ padding: "3px 8px", borderRadius: 7, fontSize: 13, fontWeight: 600 }}>{x}</motion.span>
+          ))}
+        </div>
+        <span className="cap">Checked against English and Hindi word lists and common misspellings</span>
+        {res("Blocked word found: “Damn”")}
+      </div>
+    );
+  }
+  if (k === 2) inner = (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 4 }}>
+        {[...Array(20)].map((_, j) => (
+          <motion.span key={j} initial={{ opacity: 0.25 }} animate={{ opacity: [0.25, 1, 0.35] }} transition={{ delay: j * 0.05, duration: 0.5 }}
+            style={{ height: 22, borderRadius: 5, background: j % 3 === 0 ? "#d9cfc2" : j % 3 === 1 ? "#c9d4e6" : "#e3d2dd" }} />
+        ))}
+      </div>
+      <span className="cap">Compared with 12,400 competitor ads and stock images</span>
+      {res("Closest match 8% similar: original", false)}
+    </div>
+  );
+  if (k === 3) inner = (
+    <div style={{ display: "grid", gridTemplateColumns: "auto auto 1fr", gap: 12, alignItems: "center" }}>
+      <div style={{ textAlign: "center" }}><BurgerThumb /><div className="cap" style={{ fontSize: 11.5 }}>Brand’s original</div></div>
+      <div style={{ textAlign: "center" }}><BurgerThumb tint /><div className="cap" style={{ fontSize: 11.5 }}>In the ad</div></div>
+      <div style={{ display: "grid", gap: 6 }}>
+        <span className="cap">Colour difference</span>
+        <div style={{ height: 8, borderRadius: 5, background: "var(--soft)", overflow: "hidden" }}><motion.div initial={{ width: 0 }} animate={{ width: "38%" }} transition={{ duration: 1 }} style={{ height: "100%", background: COL.checker }} /></div>
+        {res("Product photo was changed")}
+      </div>
+    </div>
+  );
+  if (k === 4) inner = (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        {["#2A1A12", "#F2B04A", "#B8432C", "#F6E7D3"].map((c, j) => (
+          <motion.span key={c} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: j * 0.12 }} style={{ width: 26, height: 26, borderRadius: 8, background: c, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.1)" }} />
+        ))}
+        <span className="ok" style={{ fontSize: 13 }}>✓ colours</span><span className="ok" style={{ fontSize: 13 }}>✓ font</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
+        <span className="cap" style={{ minWidth: 90 }}>Space by logo</span>
+        <div style={{ flex: 1, height: 8, borderRadius: 5, background: "var(--soft)", overflow: "hidden" }}><motion.div initial={{ width: 0 }} animate={{ width: "50%" }} transition={{ duration: 1 }} style={{ height: "100%", background: COL.checker }} /></div>
+        <span className="cap">6 of 12 px</span>
+      </div>
+      {res("Logo too close to the edge")}
+    </div>
+  );
+  if (k === 5) inner = (
+    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center" }}>
+      <div style={{ position: "relative", width: 120, height: 96, borderRadius: 10, background: "#f1f3f8", boxShadow: "inset 0 0 0 1px rgba(16,19,34,.08)" }}>
+        <div style={{ position: "absolute", right: 0, top: 0, width: 36, height: 26, borderRadius: "0 10px 0 8px", background: "repeating-linear-gradient(45deg, #ffd9d2, #ffd9d2 4px, #fff 4px, #fff 8px)" }} />
+        <motion.span animate={{ opacity: [1, 0.3, 1] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: "absolute", right: 10, top: 6, width: 12, height: 12, borderRadius: "50%", background: COL.checker }} />
+        <span className="cap" style={{ position: "absolute", left: 8, bottom: 6, fontSize: 10.5 }}>App screen</span>
+      </div>
+      <div style={{ display: "grid", gap: 6 }}>
+        <span className="cap">The top-right corner is kept for the app’s own logo</span>
+        {res("Ad logo sits inside it")}
+      </div>
+    </div>
+  );
+  if (k === 6) inner = (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+        <span style={{ padding: "4px 10px", borderRadius: 8, background: "#fff3dd", fontWeight: 700 }}>₹199</span>
+        <span className="cap">price found →</span>
+        <span style={{ padding: "4px 10px", borderRadius: 8, border: `1.5px dashed ${COL.checker}`, color: COL.checker, fontSize: 12.5 }}>terms line?</span>
+      </div>
+      <span className="cap">Approved wording comes from the brand’s legal library</span>
+      {res("No terms next to the price")}
+    </div>
+  );
+  return (
+    <motion.div key={k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} style={box}>
+      {!done && <div className="scanline" />}
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+        <b style={{ fontSize: 13.5 }}>{k + 1}. {CHECKS[k][0]}</b>
+        <span className="cap" style={{ fontSize: 12, animation: done ? "none" : "blink 1s infinite" }}>{done ? "Done" : "Checking…"}</span>
+      </div>
+      <div className="cap" style={{ fontSize: 12.5, marginBottom: 8 }}>{CHECKS[k][1]}</div>
+      {inner}
+    </motion.div>
+  );
+}
 function CheckerAgent() {
   const [run, setRun] = useState(0);
-  const [done, setDone] = useState(0);
+  const [cur, setCur] = useState(-1);
+  const [found, setFound] = useState(0);
+  const [fixed, setFixed] = useState(false);
   const [sel, setSel] = useState(-1);
   useEffect(() => {
-    setDone(0); setSel(-1);
-    const ids = CHECKS.map((_, k) => setTimeout(() => { setDone(k + 1); setSel(k); }, 900 + k * 1000));
-    ids.push(setTimeout(() => setDone(CHECKS.length + 1), 900 + CHECKS.length * 1000));
+    setCur(-1); setFound(0); setFixed(false); setSel(-1);
+    const ids = [];
+    CHECKS.forEach((_, k) => {
+      ids.push(setTimeout(() => setCur(k), 600 + k * STEP_MS));
+      ids.push(setTimeout(() => setFound(k + 1), 600 + k * STEP_MS + STEP_MS * 0.7));
+    });
+    ids.push(setTimeout(() => { setFixed(true); setCur(-1); }, 600 + CHECKS.length * STEP_MS + 300));
     return () => ids.forEach(clearTimeout);
   }, [run]);
-  const fixed = done > CHECKS.length;
-  const cur = CHECKS[sel];
+  const show = sel >= 0 ? sel : cur;
+  const c = CHECKS[show];
   return (
     <Frame color={COL.checker} icon="checker" eyebrow="Agent 2 · Checker agent"
       title={<>The Checker agent <em>catches problems before anyone else does.</em></>}
-      sub="Seven checks run in seconds. Simple problems are fixed automatically, then everything is checked again. Click a check to see what it found."
+      sub="Seven checks run in seconds. Watch what each one looks for, then see everything fixed and checked again."
       side={["Runs the same seven checks on every ad.", "Fixes simple problems itself and re-checks.", "Never lets the brand’s product photo or logo be changed."]}
       outcome="Fewer ads rejected by the publisher, and fewer sent back to the studio.">
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 330px", gap: 18, height: "100%" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 310px", gap: 18, height: "100%" }}>
         <div style={{ display: "grid", gap: 12, alignContent: "start", justifyItems: "center" }}>
-          <div style={{ width: "min(100%, 430px)", position: "relative" }}>
+          <div style={{ width: "min(100%, 320px)", position: "relative" }}>
             <motion.div animate={{ opacity: fixed ? 0 : 1 }} transition={{ duration: 0.6 }}>
-              <HotAd state="draft" showZone={sel === 4 && !fixed} box={!fixed && cur ? cur[3] : null} color={COL.checker} />
+              <HotAd state="draft" showZone={show === 5 && !fixed} box={!fixed && c ? c[4] : null} color={COL.checker} />
             </motion.div>
             <motion.div style={{ position: "absolute", inset: 0 }} initial={{ opacity: 0 }} animate={{ opacity: fixed ? 1 : 0 }} transition={{ duration: 0.6 }}>
-              <HotAd state="fixed" box={fixed && cur ? cur[4] : null} color={COL.pass || "#148a5b"} />
+              <HotAd state="fixed" box={fixed && sel >= 0 ? c[5] : null} color="#148a5b" />
             </motion.div>
           </div>
-          <div style={{ width: "min(100%, 430px)" }}>
-            {cur ? (
-              <Note color={fixed ? "#148a5b" : COL.checker}>
-                <b>{cur[0]}:</b> {cur[1]} {fixed && <span className="ok">{cur[2]}</span>}
-              </Note>
-            ) : <Note color={COL.checker}>Running checks…</Note>}
+          <div style={{ width: "min(100%, 460px)" }}>
+            {!fixed && cur >= 0 && sel < 0 && <ScanViz k={cur} done={found > cur} />}
+            {fixed && sel < 0 && <Note color="#148a5b"><b>All seven checks done.</b> 6 problems fixed together, then every check ran again: all pass. Click a check to see what it found.</Note>}
+            {sel >= 0 && <Note color={fixed ? "#148a5b" : COL.checker}><b>{c[0]}:</b> {c[2]} {fixed && <span className="ok">{c[3]}</span>}</Note>}
           </div>
         </div>
         <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
-          {CHECKS.map(([t, , fix, , , res], k) => {
-            const state = done > k ? (fixed || res === "pass" ? (res === "pass" ? "Pass" : "Fixed") : "Found a problem") : "Waiting";
-            const col = state === "Found a problem" ? COL.checker : state === "Waiting" ? COL.grey : "#148a5b";
+          {CHECKS.map(([t, , , , , , res], k) => {
+            const st = fixed ? (res === "pass" ? "Pass" : "Fixed") : found > k ? (res === "pass" ? "Pass" : "Problem found") : cur === k ? "Checking…" : "Waiting";
+            const col = st === "Problem found" ? COL.checker : st === "Waiting" ? COL.grey : st === "Checking…" ? COL.insights : "#148a5b";
             return (
-              <button key={t} className={`opt ${sel === k ? "on" : ""}`} style={{ "--c": COL.checker }} onClick={() => done > k && setSel(k)}>
+              <button key={t} className={`opt ${show === k ? "on" : ""}`} style={{ "--c": COL.checker }} onClick={() => (found > k || fixed) && setSel(k)}>
                 <span className="ic">{k + 1}</span>
-                <span style={{ flex: 1 }}><span className="lbl">{t}</span></span>
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: col, whiteSpace: "nowrap" }}>{state === "Fixed" || state === "Pass" ? "✓ " : ""}{state}</span>
+                <span style={{ flex: 1 }} className="lbl">{t}</span>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: col, whiteSpace: "nowrap", animation: st === "Checking…" ? "blink 1s infinite" : "none" }}>{st === "Fixed" || st === "Pass" ? "✓ " : ""}{st}</span>
               </button>
             );
           })}
-          <Reveal show={fixed} className="card flat pad" style={{ borderLeft: "4px solid #148a5b" }}>
-            <b>Ready for review.</b> <span className="cap">6 problems fixed, 1 check passed, no person needed.</span>
-          </Reveal>
-          <button className="navbtn" style={{ justifySelf: "start" }} onClick={() => setRun((r) => r + 1)}>Run the checks again</button>
+          <button className="navbtn" style={{ justifySelf: "start", marginTop: 4 }} onClick={() => setRun((r) => r + 1)}>Run the checks again</button>
         </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ================================================================ Scoring agent */
+function Gauge({ value, color, size = 96 }) {
+  const r = size / 2 - 10, c = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ flex: "none" }}>
+      <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(16,19,34,.08)" strokeWidth="10" fill="none" />
+      <motion.circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth="10" fill="none" strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} strokeDasharray={c}
+        initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - value / 100) }} transition={{ duration: 1.3, ease, delay: 0.3 }} />
+      <text x={size / 2} y={size / 2 + 11} textAnchor="middle" fontFamily="Bricolage Grotesque, Figtree" fontWeight="700" fontSize={size * 0.27} fill="#101322"><Count to={value} /></text>
+    </svg>
+  );
+}
+function ScoreCard({ title, value, color, verdict, rows, note }) {
+  return (
+    <div className="card flat" style={{ padding: "14px 16px", display: "grid", gap: 8, alignContent: "start" }}>
+      <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+        <Gauge value={value} color={color} />
+        <div><div className="lbl" style={{ fontSize: 17 }}>{title}</div><div className="cap" style={{ fontSize: 14 }}>{verdict}</div></div>
+      </div>
+      <div>
+        <div className="row cap" style={{ fontSize: 11.5, fontWeight: 700, padding: "4px 0" }}><span style={{ flex: 1 }}>Part</span><span style={{ width: 52 }}>Weight</span><span style={{ width: 40 }}>Score</span></div>
+        {rows.map(([k, w, v, why], j) => (
+          <motion.div key={k} className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 + j * 0.12 }} style={{ fontSize: 13, padding: "4px 0", alignItems: "flex-start" }}>
+            <span style={{ flex: 1 }}><b style={{ color: v < 50 ? COL.checker : undefined }}>{k}</b><span className="cap" style={{ display: "block", fontSize: 11.5, lineHeight: 1.3 }}>{why}</span></span>
+            <span style={{ width: 52 }}>{w}%</span><b style={{ width: 40, color: v < 50 ? COL.checker : undefined }}>{v}</b>
+          </motion.div>
+        ))}
+      </div>
+      {note && <div className="cap" style={{ fontSize: 12.5 }}>{note}</div>}
+    </div>
+  );
+}
+function ScoringAgent() {
+  const n = useSteps([2600]);
+  return (
+    <Frame color={COL.scoring} icon="scoring" eyebrow="Agent 3 · Scoring agent"
+      title={<>The Scoring agent <em>rates every ad</em> before the brand sees it.</>}
+      sub="Two scores, each with its reasons. They show how likely the ad is to pass review, and how closely it matches what worked before. Neither promises clicks."
+      side={["Scores how likely the ad is to pass review, part by part.", "Scores how closely it matches past winners, weighted by what mattered before.", "Suggests the biggest improvement before the brand sees it."]}
+      outcome="Brands see the reasons behind each ad, so there are fewer rounds of changes.">
+      <div style={{ display: "grid", gap: 14, height: "100%", alignContent: "start" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+          <ScoreCard title="Compliance score" value={95} color={COL.checker} verdict="Very likely to pass review"
+            rows={[["Brand fit", 30, 98, "Colours, font and logo match the kit"], ["Copy and claims", 25, 95, "No claims that need proof"], ["Text coverage", 15, 90, "Text covers 22% of the ad"], ["Readable at every size", 15, 92, "Sub-line is small on the banner"], ["Placement fit", 15, 96, "Clear of every reserved area"]]}
+            note="Must-pass rules are pass or fail on their own: 7 of 7 passed." />
+          <ScoreCard title="Creative score" value={73} color={COL.scoring} verdict="Medium potential, medium confidence"
+            rows={[["Headline type", 30, 90, "Match-night headlines did well before"], ["Price visibility", 25, 40, "Price is small text; badges did 24% better"], ["Food photo", 20, 80, "Burger is large and clear"], ["Button text", 15, 85, "“Order now” beat “View menu”"], ["Contrast", 10, 75, "Sub-line is a little faint"]]}
+            note="Based on similar past campaigns in our own data." />
+        </div>
+        <Reveal show={n >= 1} className="card flat pad" style={{ borderLeft: `4px solid ${COL.scoring}`, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+          <span style={{ flex: "1 1 300px", fontSize: 15 }}><b>Suggestion before it goes to the brand:</b> show ₹199 as a badge. Estimated creative score <b>73 → 86</b>.</span>
+          <span className="pill" style={{ background: "#efedff", color: "#5141c9" }}>Sent to the studio</span>
+        </Reveal>
       </div>
     </Frame>
   );
@@ -353,7 +615,7 @@ function Approve() {
   const roles = [["AR", "Designer", "edits", COL.creative], ["MK", "Ops", "sends to ad server", COL.placement], ["SV", "Account manager", "comments", COL.insights], ["PD", "Brand manager", "approves", COL.people]];
   const feed = [
     [3, "AR", COL.creative, "Designer", "Applied the change. Checks re-ran: all pass."],
-    [4, "", COL.insights, "Insights agent", "Creative score went from 73 to 86: the price is now easy to see."],
+    [4, "", COL.scoring, "Scoring agent", "Creative score went from 73 to 86: the price is now easy to see."],
     [5, "PD", COL.people, "Brand manager", "Approved. No changes needed."],
   ];
   return (
@@ -384,7 +646,7 @@ function Approve() {
           <div style={{ display: "grid", gap: 8, alignContent: "start" }}>
             {feed.map(([at, ini, c, who, t]) => (
               <Reveal key={who} show={n >= at} className="card flat" style={{ padding: "10px 12px", display: "grid", gridTemplateColumns: "28px 1fr", gap: 10 }}>
-                <span style={{ width: 26, height: 26, borderRadius: "50%", background: c, color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700 }}>{ini || <span style={{ width: 14 }}><Icon name="insights" /></span>}</span>
+                <span style={{ width: 26, height: 26, borderRadius: "50%", background: c, color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700 }}>{ini || <span style={{ width: 14 }}><Icon name="scoring" /></span>}</span>
                 <span><span className="cap" style={{ fontSize: 12 }}>{who}</span><span style={{ display: "block", fontSize: 14.5 }}>{t}</span></span>
               </Reveal>
             ))}
@@ -465,7 +727,7 @@ function PlacementAgent() {
   const k = Math.max(i, 0);
   const s = SLOTS[k];
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Agent 3 · Placement agent"
+    <Frame color={COL.placement} icon="placement" eyebrow="Agent 4 · Placement agent"
       title={<>The Placement agent <em>puts the right version in every slot.</em></>}
       sub="A placement is where the ad appears. The agent reads which slots were booked, makes a version for each one, and sends it to the ad server. Click a slot."
       side={["Reads the media plan: which slots were booked.", "Makes and checks a version for each slot.", "Sends each one to the ad server with its own ID."]}
@@ -508,7 +770,7 @@ function Platforms() {
   const k = Math.max(i, 0);
   const d = DESTS[k];
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Agent 3 · Placement agent"
+    <Frame color={COL.placement} icon="placement" eyebrow="Agent 4 · Placement agent"
       title={<>One ad, many platforms. <em>Each gets the version that fits its rules.</em></>}
       sub="Every platform has its own shapes and rules. The agent picks the right version for each, checks it against that platform’s rules, then sends it. Click a platform."
       side={["Keeps a rulebook for every platform we publish to.", "Picks or makes the right version for each one.", "Checks it against that platform’s rules before sending."]}
@@ -561,7 +823,7 @@ function InsightsAgent() {
   const [i, pick] = useCycle(TABS.length, 4200, 900);
   const k = Math.max(i, 0);
   return (
-    <Frame color={COL.insights} icon="insights" eyebrow="Agent 4 · Insights agent"
+    <Frame color={COL.insights} icon="insights" eyebrow="Agent 5 · Insights agent"
       title={<>The Insights agent <em>learns what worked</em> and feeds the next brief.</>}
       sub="Every view, tap and order is matched back to the exact ad that caused it, using the ad’s ID."
       side={["Matches results back to each ad and slot.", "Compares versions fairly, with a small group who see no ad.", "Writes what worked into the next brief."]}
@@ -691,15 +953,16 @@ const First90 = () => <Backup title="My first 90 days, and the team I’d run." 
 export const SLIDES = [
   { id: "intro", label: "Intro", C: Intro, notes: ["One line: a creative platform that turns a brand’s brief into ready-to-run ads.", "I’ll follow one fictional campaign end to end: Bombay Bun Co.’s ₹199 match-night combo, running in Affinity’s apps and on other platforms."] },
   { id: "today", label: "Today", C: Today, notes: ["A media brief says what to say, to whom, and where the ads run.", "The point: most of the time goes into waiting, resizing, rework and email approvals. The split is illustrative; I’d measure it first."] },
-  { id: "platform", label: "Platform", C: Platform, notes: ["An agent is AI that does one job on its own. People keep the decisions that need judgment.", "Click any agent to open it."] },
-  { id: "creative", label: "Creative agent", C: CreativeAgent, notes: ["Generating an ad is easy now. Our advantage is our own data on what worked on our formats.", "The draft has problems on purpose. The next agent catches them."] },
-  { id: "checker", label: "Checker agent", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The AI doesn’t write it."] },
+  { id: "platform", label: "Platform", C: Platform, notes: ["An agent is AI that does one job on its own. Five agents here; people keep the decisions that need judgment.", "Click any agent to open it."] },
+  { id: "type", label: "Type", C: TypeSlide, notes: ["The first thing the Creative agent does: decide if the brief is about sales now (performance) or about the brand (branding).", "That choice sets the formats, how many versions, how deep the review goes and which numbers we report. If the signals are close, a person decides."] },
+  { id: "creative", label: "Creative", C: CreativeAgent, notes: ["Generating an ad is easy now. Our advantage is our own data on what worked on our formats.", "The draft has problems on purpose. The next agent catches them."] },
+  { id: "checker", label: "Checker", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The AI doesn’t write it."] },
+  { id: "scoring", label: "Scoring", C: ScoringAgent, notes: ["Two scores, two questions: will it pass review, and how close is it to what worked before. Must-pass rules are never averaged into a score.", "The suggestion goes to the studio before the brand sees the ad. That’s why the brand approves in one round.", "With little past data the confidence is low, and we say so."] },
   { id: "approve", label: "Approve", C: Approve, notes: ["Collaboration scope: roles, comments and version history first. Live co-editing can come later.", "The creative score flagged the small price, so the studio fixed it before the brand saw it."] },
-  { id: "placement", label: "Placement agent", C: PlacementAgent, notes: ["Invite them to try the scratch card. Interactive ads report scratches and taps as well as clicks.", "Rule: simple resizes are approved automatically; real layout changes go back to the brand."] },
+  { id: "placement", label: "Placement", C: PlacementAgent, notes: ["Invite them to try the scratch card. Interactive ads report scratches and taps as well as clicks.", "Rule: simple resizes are approved automatically; real layout changes go back to the brand."] },
   { id: "platforms", label: "Platforms", C: Platforms, notes: ["One approved ad, many destinations. Each platform has its own shapes and rules, so the agent keeps a rulebook per platform.", "The small banner drops the product photo, so the brand approves it; everything else goes out automatically."] },
-  { id: "insights", label: "Insights agent", C: InsightsAgent, notes: ["Every result carries the ad’s ID. For video there’s an industry standard for this; for display we put the ID in the ad’s own links and match re-uploaded files.", "Caveat: version A also had the price badge, so a headline-only test confirms the learning."] },
+  { id: "insights", label: "Insights", C: InsightsAgent, notes: ["Every result carries the ad’s ID. For video there’s an industry standard for this; for display we put the ID in the ad’s own links and match re-uploaded files.", "Caveat: version A also had the price badge, so a headline-only test confirms the learning."] },
   { id: "plan", label: "Plan", C: Plan, notes: ["Phase 1 earns trust on work the studio already does.", "Close on the first 30 days: sit with the teams and pick the first number together."] },
-  { id: "workflows", label: "Workflows", C: Workflows, backup: true, notes: ["If asked about branding vs performance."] },
   { id: "personalise", label: "Versions", C: Personalise, backup: true, notes: ["If asked about scale and personalisation."] },
   { id: "cost", label: "Cost", C: Cost, backup: true, notes: ["If asked about model cost."] },
   { id: "self-serve", label: "Self-serve", C: SelfServe, backup: true, notes: ["If asked about the external product. Tie to the Brand Center story."] },
