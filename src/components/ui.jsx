@@ -39,6 +39,7 @@ export function Icon({ name }) {
     insights: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
     scoring: <><path d="M4 16a8 8 0 1 1 16 0" /><path d="M12 16l4-5" /><circle cx="12" cy="16" r="1.4" /></>,
     plan: <><path d="M4 6h16M4 12h10M4 18h6" /></>,
+    studio: <><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 6l3 3" /></>,
   }[name];
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>
