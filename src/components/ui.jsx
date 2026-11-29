@@ -37,6 +37,7 @@ export function Icon({ name }) {
     placement: <><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="4" rx="1.5" /><rect x="13" y="10" width="8" height="10" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /></>,
     live: <><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></>,
     insights: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
+    scoring: <><path d="M4 16a8 8 0 1 1 16 0" /><path d="M12 16l4-5" /><circle cx="12" cy="16" r="1.4" /></>,
     plan: <><path d="M4 6h16M4 12h10M4 18h6" /></>,
   }[name];
   return (
@@ -58,15 +59,15 @@ export function Frame({ color, icon, eyebrow, title, sub, side, sideTitle = "Wha
           {children}
         </motion.div>
         {!full && (
-          <motion.div className="side" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease, delay: 0.25 }}>
+          <motion.div className="card side" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease, delay: 0.25 }}>
             {side && (
-              <div className="card pad">
-                <h3>{sideTitle}</h3>
+              <div>
+                <h3 style={{ marginBottom: 10 }}>{sideTitle}</h3>
                 <ul>{side.map((x, i) => <li key={i}>{x}</li>)}</ul>
               </div>
             )}
             {outcome && (
-              <div className="card pad outcome">
+              <div className="outcome">
                 <span>{outcomeLabel}</span>
                 <strong>{outcome}</strong>
               </div>
