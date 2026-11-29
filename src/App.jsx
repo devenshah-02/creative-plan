@@ -9,6 +9,8 @@ const fromHash = () => {
   return i >= 0 ? i : 0;
 };
 
+const MAIN = SLIDES.filter((s) => !s.backup).length;
+
 export default function App() {
   const [i, setI] = useState(fromHash);
   const [replay, setReplay] = useState(0);
@@ -25,11 +27,12 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go((c) => c + 1); }
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go((c) => (c === MAIN - 1 ? c : c + 1)); }
       if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go((c) => c - 1); }
       if (e.key === "Home") go(0);
       if (e.key === "End") go(SLIDES.length - 1);
       if (e.key.toLowerCase() === "n") setNotes((v) => !v);
+      if (e.key.toLowerCase() === "b") go((c) => (c >= MAIN ? MAIN - 1 : MAIN));
       if (e.key.toLowerCase() === "r") setReplay((v) => v + 1);
       if (e.key.toLowerCase() === "f") {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -56,7 +59,7 @@ export default function App() {
         <header className="topbar">
           <div className="mark"><i />Creative Platform</div>
           <div className="glass pill counter" aria-live="polite">
-            {String(i + 1).padStart(2, "0")} / {String(SLIDES.length).padStart(2, "0")}
+            {i < MAIN ? `${String(i + 1).padStart(2, "0")} / ${String(MAIN).padStart(2, "0")}` : `Backup ${i - MAIN + 1} / ${SLIDES.length - MAIN}`}
           </div>
         </header>
 
@@ -79,13 +82,16 @@ export default function App() {
           <button className="glass pill navbtn" onClick={() => go(i - 1)} disabled={i === 0}>Back</button>
           <nav className="glass pill dots" aria-label="Slides">
             {SLIDES.map((s, k) => (
-              <button key={s.id} className={`dot ${k === i ? "on" : k < i ? "past" : ""}`} onClick={() => go(k)}
-                aria-label={`Slide ${k + 1}: ${s.label}`} aria-current={k === i ? "step" : undefined} title={s.label} />
+              <React.Fragment key={s.id}>
+                {k === MAIN && <span className="dotsep" aria-hidden="true" />}
+                <button className={`dot ${s.backup ? "bk" : ""} ${k === i ? "on" : k < i && !s.backup ? "past" : ""}`} onClick={() => go(k)}
+                  aria-label={`${s.backup ? "Backup" : "Slide"}: ${s.label}`} aria-current={k === i ? "step" : undefined} title={s.label} />
+              </React.Fragment>
             ))}
           </nav>
-          <button className="glass pill navbtn primary" onClick={() => go(i + 1)} disabled={i === SLIDES.length - 1}>Next</button>
+          <button className="glass pill navbtn primary" onClick={() => go(i + 1)} disabled={i === MAIN - 1 || i === SLIDES.length - 1}>Next</button>
           <button className="glass pill navbtn" onClick={() => setNotes((v) => !v)} aria-pressed={notes}>Notes</button>
-          <span className="hint">← → to move · R replay · F full screen</span>
+          <span className="hint">← → move · N notes · B backup · F full screen</span>
         </footer>
       </div>
 

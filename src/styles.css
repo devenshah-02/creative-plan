@@ -146,3 +146,7 @@ h1.head em { font-style: normal; color: var(--c); }
   .visual [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
   .phone { margin: 0 auto; }
 }
+
+.dotsep { width: 1px; height: 12px; background: rgba(255,255,255,.3); margin: 0 6px; align-self: center; }
+.dot.bk { width: 14px; background: rgba(255,255,255,.12); outline: 1px dashed rgba(255,255,255,.3); }
+.dot.bk.on { width: 30px; background: #9aa4b2; outline: 0; }
