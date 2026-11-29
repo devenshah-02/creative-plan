@@ -2,13 +2,13 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Ad from "../components/Ad.jsx";
 import { Frame, Icon, Reveal, useSteps, ease } from "../components/ui.jsx";
-import { COL, CAPTURE, LINE_ITEMS } from "./story.jsx";
+import { COL, CAPTURE, LINE_ITEMS, HI_A } from "./story.jsx";
 
 /* ---------- product UI kit (scoped to the walkthrough) ---------- */
 const UI = {
   surface: "#ffffff", canvas: "#f4f5f8", line: "#e7e9ef", text: "#14161f", sub: "#5d6377", faint: "#9298aa", accent: "#4f46e5",
 };
-const RAIL = [["brief", "Brief"], ["creative", "Agents"], ["studio", "Studio"], ["checker", "Review"], ["placement", "Delivery"], ["insights", "Reports"]];
+const RAIL = [["brief", "Brief"], ["creative", "Agents"], ["studio", "Studio"], ["checker", "Review"], ["placement", "Versions"], ["live", "Delivery"], ["insights", "Reports"]];
 
 function Lock({ small }) {
   return (
@@ -23,20 +23,19 @@ const TEAM = [["AR", COL.creative], ["MK", COL.placement], ["SV", COL.insights],
 function AppShell({ active, crumb, children }) {
   return (
     <div className="appwrap" style={{ height: "100%" }}>
-    <div className="mobilehint">Swipe sideways to see the whole screen. Best viewed on a laptop.</div>
-    <div className="appshell" style={{ height: "100%", display: "grid", gridTemplateRows: "44px 1fr", borderRadius: 16, overflow: "hidden", background: UI.surface, boxShadow: `0 0 0 1px ${UI.line}, 0 20px 50px rgba(30,35,70,.12)`, fontSize: 13, color: UI.text }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 14px", borderBottom: `1px solid ${UI.line}` }}>
+        <div className="appshell" style={{ height: "100%", display: "grid", gridTemplateRows: "44px 1fr", borderRadius: 16, overflow: "hidden", background: UI.surface, boxShadow: `0 0 0 1px ${UI.line}, 0 20px 50px rgba(30,35,70,.12)`, fontSize: 13, color: UI.text }}>
+      <div className="appbar2" style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 14px", borderBottom: `1px solid ${UI.line}` }}>
         <span style={{ width: 22, height: 22, borderRadius: 7, background: "conic-gradient(from 200deg,#0e9f8e,#2f6fde,#6c5ce7,#d6418f,#e0533d,#e08a10,#0e9f8e)" }} />
         <b style={{ fontSize: 13.5 }}>Affinity Creative</b>
         <span style={{ color: UI.faint }}>/</span><span style={{ color: UI.sub }}>Bombay Bun Co.</span>
         <span style={{ color: UI.faint }}>/</span><span style={{ color: UI.sub }}>Match-night combo</span>
         <span style={{ color: UI.faint }}>/</span><b>{crumb}</b>
-        <span style={{ marginLeft: "auto", padding: "5px 12px", borderRadius: 8, background: UI.canvas, color: UI.faint, fontSize: 12.5 }}>Search assets, briefs, people</span>
-        <span style={{ display: "flex" }}>{TEAM.map(([i, c], j) => <span key={i} style={{ marginLeft: j ? -6 : 0 }}><Avatar ini={i} c={c} size={24} /></span>)}</span>
-        <span style={{ padding: "5px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Share</span>
+        <span className="hide-m" style={{ marginLeft: "auto", padding: "5px 12px", borderRadius: 8, background: UI.canvas, color: UI.faint, fontSize: 12.5 }}>Search assets, briefs, people</span>
+        <span className="hide-m" style={{ display: "flex" }}>{TEAM.map(([i, c], j) => <span key={i} style={{ marginLeft: j ? -6 : 0 }}><Avatar ini={i} c={c} size={24} /></span>)}</span>
+        <span className="hide-m" style={{ padding: "5px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Share</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", minHeight: 0 }}>
-        <div style={{ borderRight: `1px solid ${UI.line}`, padding: "10px 6px", display: "grid", gap: 4, alignContent: "start", background: "#fafbfc" }}>
+        <div className="rail" style={{ borderRight: `1px solid ${UI.line}`, padding: "10px 6px", display: "grid", gap: 4, alignContent: "start", background: "#fafbfc" }}>
           {RAIL.map(([ic, name], j) => (
             <div key={name} style={{ display: "grid", justifyItems: "center", gap: 3, padding: "8px 0", borderRadius: 10, background: j === active ? "#eceefe" : "transparent", color: j === active ? UI.accent : UI.faint }}>
               <span style={{ width: 18 }}><Icon name={ic} /></span>
@@ -81,7 +80,7 @@ function WBrief() {
   ];
   const deliver = [["Affinity apps", "Full screen 320×480 · Article 300×250 · Homepage 320×50"], ["Instagram", "Story 1080×1920"], ["YouTube", "15s pre-roll"], ["Google display", "300×250 · 320×50"]];
   return (
-    <Frame color={COL.insights} icon="brief" eyebrow="Walkthrough 1 · Brief"
+    <Frame color={COL.insights} icon="brief" eyebrow="Walkthrough 1 · Brief · Creative agent reads it"
       title={<>The brief turns into a <em>campaign setup</em>, line by line.</>}
       sub="The account manager drops in the brand’s email. Each detail is pulled into the setup and numbered back to the line it came from."
       sideTitle="What you’re seeing"
@@ -212,7 +211,7 @@ function WAgents() {
     [38, UI.accent, "Sent to the studio for review"],
   ];
   return (
-    <Frame color={COL.creative} icon="creative" eyebrow="Walkthrough 2 · Agents at work"
+    <Frame color={COL.creative} icon="creative" eyebrow="Walkthrough 2 · Creative, Checker and Scoring agents"
       title={<>Watch the agents <em>draft, check and score</em> the ads.</>}
       sub="As soon as the brief is confirmed, the Creative agent drafts concepts, the Checker agent tests them and the Scoring agent rates them. The studio sees every step."
       sideTitle="What you’re seeing"
@@ -352,7 +351,7 @@ function WStudio() {
     ["AR", COL.creative, "Designer", "Done: day versions use the warm background. @SV ready for the brand.", null],
   ];
   return (
-    <Frame color={COL.creative} icon="studio" eyebrow="Walkthrough 3 · Studio"
+    <Frame color={COL.creative} icon="studio" eyebrow="Walkthrough 3 · Studio · Creative agent edits"
       title={<>Edit the ad by <em>describing the change</em>, then talk it through.</>}
       sub="Type what you want, or tap a suggestion. The Creative agent makes the edit, the checks re-run and the score updates. Then the team comments on the same artboard."
       sideTitle="What you’re seeing"
@@ -460,7 +459,7 @@ function WReview() {
   const n = useSteps([700, 1600, 2600, 3600, 4800]);
   const chain = [["Studio lead", "AR", COL.creative, "Approved 12:10", 1], ["Brand manager", "PD", COL.people, n >= 4 ? "Approved 14:32" : "Reviewing", 4], ["Legal", "LG", COL.grey, "Auto: library copy", 1]];
   return (
-    <Frame color={COL.people} icon="checker" eyebrow="Walkthrough 4 · Review and approval"
+    <Frame color={COL.people} icon="checker" eyebrow="Walkthrough 4 · Review · Studio and brand"
       title={<>The brand reviews a proof <em>with the reasons beside it.</em></>}
       sub="Checks and scores sit at the top. The two versions are compared side by side, and the approval chain shows exactly who is next."
       sideTitle="What you’re seeing"
@@ -522,69 +521,181 @@ function WReview() {
   );
 }
 
-/* ================================================================ W4. Delivery */
+/* ================================================================ W5. Versions and platforms */
+const VERS = [
+  ["Affinity apps", "Full screen", "320×480", "tall", "Affinity ad server"],
+  ["Affinity apps", "Article box", "300×250", "mrec", "Affinity ad server"],
+  ["Affinity apps", "Homepage strip", "320×50", "strip", "Affinity ad server"],
+  ["Affinity apps", "Scratch card", "Interactive", "mrec", "Affinity ad server"],
+  ["Instagram", "Story", "1080×1920", "story", "Meta Ads"],
+  ["YouTube", "Pre-roll", "15 s", "video", "Google Ads"],
+  ["Google display", "Banner", "300×250", "mrec", "Google Ads"],
+];
+const THUMB_W = { tall: 46, story: 40, mrec: 92, strip: 150, video: 120 };
+function WVersions() {
+  const [t, setT] = useState(0);
+  const [lang, setLang] = useState("EN");
+  const [sel, setSel] = useState(-1);
+  useEffect(() => {
+    const id = setInterval(() => setT((x) => x + 1), 500);
+    return () => clearInterval(id);
+  }, []);
+  // half-second ticks: versions appear 1..14, spec checks 3 ticks later, strip waits for brand until 24, sending 22..32
+  const shown = (j) => t >= 1 + j * 2;
+  const checked = (j) => t >= 4 + j * 2;
+  const stripOk = t >= 24;
+  const dests = [["Affinity ad server", "4 versions × 2 languages", 22, 27], ["Meta Ads", "Instagram story × 2 languages", 24, 29], ["Google Ads", "YouTube and display × 2 languages", 26, 32]];
+  const s = sel >= 0 ? VERS[sel] : null;
+  return (
+    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 5 · Versions · Placement agent"
+      title={<>One approved master becomes <em>every version, for every platform.</em></>}
+      sub="The Placement agent makes a version for each booked placement and language, checks each against its platform’s spec, then sends them out. Click a version to see its spec."
+      sideTitle="What you’re seeing"
+      side={["Seven versions from one master, in English and Hindi.", "Each version checked against its own platform’s spec.", "Sent to each platform’s ad system with its own ID; the strip waits for the brand."]}
+      outcome="Every platform gets the right version the same day the master is approved.">
+      <AppShell active={4} crumb="Versions">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 250px", gap: 10, padding: 12, height: "100%" }}>
+          <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 10, minHeight: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Chip tone="green">Master v4 · approved</Chip>
+              <span style={{ fontSize: 12.5, color: UI.sub }}>7 versions × 2 languages = <b style={{ color: UI.text }}>14</b></span>
+              <span style={{ marginLeft: "auto", display: "flex", padding: 3, borderRadius: 8, background: UI.canvas, border: `1px solid ${UI.line}` }}>
+                {["EN", "HI"].map((l) => <button key={l} onClick={() => setLang(l)} style={{ border: 0, borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: lang === l ? UI.text : "transparent", color: lang === l ? "#fff" : UI.sub }}>{l === "EN" ? "English" : "Hindi"}</button>)}
+              </span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, alignContent: "start" }}>
+              {VERS.map(([pf, name, dim, size], j) => {
+                const isStrip = name === "Homepage strip";
+                const status = !checked(j) ? (shown(j) ? "Checking spec…" : "Making…") : isStrip && !stripOk ? "Waiting for brand" : "Ready";
+                const tone = status === "Ready" ? "green" : status === "Waiting for brand" ? "violet" : "grey";
+                return (
+                  <button key={name} onClick={() => setSel(j)} style={{ border: 0, padding: 0, textAlign: "left", cursor: "pointer", background: UI.surface, borderRadius: 10, boxShadow: sel === j ? `0 0 0 2px ${UI.accent}` : `0 0 0 1px ${UI.line}`, overflow: "hidden" }}>
+                    <div style={{ height: 84, display: "grid", placeItems: "center", background: UI.canvas, position: "relative" }}>
+                      {shown(j) ? (
+                        <motion.div initial={{ opacity: 0, filter: "blur(8px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ duration: 0.6 }} style={{ width: THUMB_W[size] }}>
+                          <Ad size={size} state="final" copy={lang === "HI" ? HI_A : {}} style={{ boxShadow: "0 4px 10px rgba(0,0,0,.12)", borderRadius: 3 }} />
+                        </motion.div>
+                      ) : <div style={{ width: "70%", height: "60%", borderRadius: 6, background: "linear-gradient(100deg,#e9ebf1 20%,#f6f7fa 40%,#e9ebf1 60%)", backgroundSize: "200% 100%", animation: "shimmer 1.2s linear infinite" }} />}
+                      {shown(j) && lang === "HI" && <span style={{ position: "absolute", right: 6, top: 6, fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 5, background: "#eeecff", color: "#4f46e5" }}>हिन्दी</span>}
+                    </div>
+                    <div style={{ padding: "7px 9px", display: "grid", gap: 3 }}>
+                      <span style={{ fontSize: 10.5, color: UI.faint }}>{pf}</span>
+                      <b style={{ fontSize: 12.5 }}>{name} <span style={{ fontWeight: 400, color: UI.faint }}>· {dim}</span></b>
+                      <span><Chip tone={tone}>{status === "Ready" ? "✓ " : ""}{status}</Chip></span>
+                    </div>
+                  </button>
+                );
+              })}
+              <AnimatePresence>
+                {s && (
+                  <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ background: UI.surface, borderRadius: 10, boxShadow: `0 0 0 1px ${UI.line}`, padding: "9px 10px", display: "grid", gap: 4, alignContent: "start" }}>
+                    <b style={{ fontSize: 12.5 }}>{s[1]} spec</b>
+                    {DESTS[sel][4].map((r) => <span key={r} style={{ fontSize: 11.5, display: "flex", gap: 5 }}><span style={{ color: "#14804f" }}>✓</span>{r}</span>)}
+                    <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: UI.faint }}>Sends to {s[4]}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+          <Panel title="Send to platforms">
+            <div style={{ padding: 12, display: "grid", gap: 12, alignContent: "start" }}>
+              {dests.map(([name, what, start, end]) => {
+                const p = Math.max(0, Math.min(1, (t - start) / (end - start)));
+                return (
+                  <div key={name} style={{ display: "grid", gap: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}><b>{name}</b><span style={{ color: p >= 1 ? "#14804f" : UI.faint, fontWeight: 600 }}>{p >= 1 ? "✓ Sent" : p > 0 ? "Sending…" : "Queued"}</span></div>
+                    <span style={{ fontSize: 11.5, color: UI.sub }}>{what}</span>
+                    <div style={{ height: 6, borderRadius: 4, background: UI.canvas, overflow: "hidden" }}><div style={{ width: `${p * 100}%`, height: "100%", background: p >= 1 ? "#14804f" : COL.placement, transition: "width .5s" }} /></div>
+                  </div>
+                );
+              })}
+              <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 10, fontSize: 12, color: UI.sub, display: "grid", gap: 6 }}>
+                <span style={{ display: "flex", gap: 6 }}><span style={{ color: stripOk ? "#14804f" : "#4f46e5" }}>{stripOk ? "✓" : "●"}</span>{stripOk ? "Homepage strip approved by the brand" : "Homepage strip drops the burger: waiting for the brand"}</span>
+                <span style={{ display: "flex", gap: 6 }}><span style={{ color: "#14804f" }}>✓</span>Each version keeps its own ad ID</span>
+              </div>
+              {t >= 32 && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ justifySelf: "start", padding: "6px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Next: line items →</motion.span>}
+            </div>
+          </Panel>
+        </div>
+      </AppShell>
+    </Frame>
+  );
+}
+const DESTS = [
+  ["Affinity apps", "Full", "tall", 0, ["Logo inside this placement’s logo zone", "Space kept for the close button", "File under the size limit"]],
+  ["Affinity apps", "Article", "mrec", 0, ["Text covers under a quarter of the ad", "Terms line readable", "File under the size limit"]],
+  ["Affinity apps", "Homepage", "strip", 0, ["Fits a 320×50 strip", "Too small for the product shot", "Needs the brand’s OK"]],
+  ["Affinity apps", "Scratch", "mrec", 0, ["Scratches and taps are tracked", "The reveal shows the full offer", "Works by touch and by mouse"]],
+  ["Instagram", "Story", "story", 0, ["Vertical 9:16 shape", "Text clear of the top and bottom edges", "Product shot unchanged"]],
+  ["YouTube", "Pre-roll", "video", 0, ["15 seconds long", "Brand and offer in the first 5 seconds", "Works with the sound off"]],
+  ["Google display", "Banner", "mrec", 0, ["300×250 within file limit", "Click tracking carries the ad ID", "Terms line readable"]],
+];
+
+/* ================================================================ W6. Delivery: line items and live delivery */
+const PACE = {
+  "LI-01": { goal: "3 lakh views", done: 62, pace: "On pace", tone: "green", byCreative: [52, 26, 22] },
+  "LI-02": { goal: "4 lakh views", done: 58, pace: "On pace", tone: "green", byCreative: [100] },
+  "LI-03": { goal: "1 lakh views", done: 41, pace: "Slightly behind", tone: "amber", byCreative: [50, 50] },
+  "LI-04": { goal: "2 lakh views", done: 70, pace: "Ahead", tone: "blue", byCreative: [100] },
+};
 function WDelivery() {
   const [sel, setSel] = useState(0);
-  const [open, setOpen] = useState(0);
   const L = LINE_ITEMS[sel];
+  const P = PACE[L.id];
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 5 · Delivery"
-      title={<>Trafficking, done for you: <em>order, line items, creatives.</em></>}
-      sub="The same structure ad ops already uses on the ad server. Click a line item to see its creatives, how they rotate and what each one is set to."
+    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 6 · Delivery · Placement agent"
+      title={<>Line items, their creatives, <em>and how they’re delivering.</em></>}
+      sub="Each booking is a line item on the ad server. Click one to see which creatives sit in it, how they rotate, and how delivery is pacing."
       sideTitle="What you’re seeing"
-      side={["Order → line items → creatives, synced with the ad server.", "Creatives matched to line items by size and spec, with a rotation rule.", "Creative-level settings, such as language or match-day-only backgrounds."]}
-      outcome="Ad ops stops building line items and attaching creatives by hand.">
-      <AppShell active={4} crumb="Delivery">
-        <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: 10, padding: 12, height: "100%" }}>
-          <Panel title="Order · Bombay Bun Co. · Match-night combo" right={<Chip tone="green">✓ Synced</Chip>}>
+      side={["Order → line items → creatives, synced with the ad server.", "Rotation per line item, and each creative’s share of delivery.", "Live pacing against the booked goal, so problems show early."]}
+      outcome="Ad ops sees trafficking and delivery in one place, without building line items by hand.">
+      <AppShell active={5} crumb="Delivery">
+        <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 10, padding: 12, height: "100%" }}>
+          <Panel title="Order · Bombay Bun Co. · Match-night combo" right={<Chip tone="green">✓ Synced 5 min ago</Chip>}>
             <div>
-              <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 0.9fr 0.7fr", gap: 8, padding: "7px 12px", fontSize: 11, color: UI.faint, borderBottom: `1px solid ${UI.line}` }}>
-                <span>Line item</span><span>Targeting</span><span>Rotation</span><span>Creatives</span>
+              <div style={{ display: "grid", gridTemplateColumns: "1.6fr 0.5fr 1fr", gap: 8, padding: "7px 12px", fontSize: 11, color: UI.faint, borderBottom: `1px solid ${UI.line}` }}>
+                <span>Line item</span><span>Creatives</span><span>Delivery</span>
               </div>
-              {LINE_ITEMS.map((x, j) => (
-                <div key={x.id}>
-                  <button onClick={() => { setSel(j); setOpen(j); }} style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 0.9fr 0.7fr", gap: 8, alignItems: "center", width: "100%", border: 0, textAlign: "left", padding: "8px 12px", cursor: "pointer", background: sel === j ? "#f3f2ff" : "transparent", borderBottom: `1px solid ${UI.line}` }}>
-                    <span><b style={{ display: "block", fontSize: 12.5 }}><span style={{ color: UI.faint, marginRight: 6 }}>{open === j ? "▾" : "▸"}</span>{x.name}</b><span style={{ fontSize: 11, color: UI.faint }}>{x.id} · {x.where}</span></span>
-                    <span style={{ fontSize: 11.5, color: UI.sub }}>{x.target.join(" · ")}</span>
-                    <span style={{ fontSize: 11.5 }}>{x.rotation}</span>
+              {LINE_ITEMS.map((x, j) => {
+                const p = PACE[x.id];
+                return (
+                  <button key={x.id} onClick={() => setSel(j)} style={{ display: "grid", gridTemplateColumns: "1.6fr 0.5fr 1fr", gap: 8, alignItems: "center", width: "100%", border: 0, textAlign: "left", padding: "10px 12px", cursor: "pointer", background: sel === j ? "#f3f2ff" : "transparent", borderBottom: `1px solid ${UI.line}` }}>
+                    <span><b style={{ display: "block", fontSize: 12.5 }}>{x.name}</b><span style={{ fontSize: 11, color: UI.faint }}>{x.id} · {x.where}</span></span>
                     <span><Chip tone="violet">{x.creatives.length}</Chip></span>
+                    <span style={{ display: "grid", gap: 3 }}>
+                      <span style={{ height: 6, borderRadius: 4, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${p.done}%` }} transition={{ duration: 0.8, delay: j * 0.1 }} style={{ display: "block", height: "100%", background: COL.placement }} /></span>
+                      <span style={{ fontSize: 11, color: UI.sub }}>{p.done}% · {p.pace}</span>
+                    </span>
                   </button>
-                  <AnimatePresence>
-                    {open === j && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} style={{ overflow: "hidden", background: "#fafbfd", borderBottom: `1px solid ${UI.line}` }}>
-                        {x.creatives.map(([id, label, copy, w]) => (
-                          <div key={id} style={{ display: "grid", gridTemplateColumns: "44px 1fr 60px", gap: 8, alignItems: "center", padding: "5px 12px 5px 30px" }}>
-                            <div style={{ width: 40 }}><Ad size="mrec" state="final" copy={copy} style={{ boxShadow: "none", borderRadius: 3 }} /></div>
-                            <span style={{ fontSize: 12 }}><b>{label}</b> <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: UI.faint }}>{id}</span></span>
-                            <span style={{ fontSize: 12, textAlign: "right" }}>{w}%</span>
-                          </div>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Panel>
           <AnimatePresence mode="wait">
             <motion.div key={sel} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} style={{ display: "grid", gap: 10, alignContent: "start" }}>
-              <Panel title={`${L.id} · ${L.name}`}>
-                <div style={{ padding: 12, display: "grid", gap: 8, fontSize: 12.5 }}>
-                  {[["Where", L.where], ["Targeting", L.target.join(", ")], ["Flight", L.flight], ["Rotation", L.rotation]].map(([a2, b2]) => (
-                    <div key={a2} style={{ display: "grid", gridTemplateColumns: "72px 1fr", gap: 8 }}><span style={{ color: UI.faint }}>{a2}</span><span>{b2}</span></div>
-                  ))}
-                  <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 8, display: "grid", gap: 6 }}>
-                    {L.creatives.map(([id, label, , w, note]) => (
-                      <div key={id} style={{ display: "grid", gap: 3 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between" }}><b>{label}</b><span>{w}%</span></div>
-                        <div style={{ height: 5, borderRadius: 3, background: UI.canvas }}><div style={{ width: `${w}%`, height: "100%", borderRadius: 3, background: COL.placement }} /></div>
-                        {note && <span style={{ color: UI.sub, fontSize: 11.5 }}>{note}</span>}
+              <Panel title={`${L.id} · ${L.name}`} right={<Chip tone={P.tone}>{P.pace}</Chip>}>
+                <div style={{ padding: 12, display: "grid", gap: 10, fontSize: 12.5 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "70px 1fr", gap: "4px 8px" }}>
+                    {[["Targeting", L.target.join(", ")], ["Flight", L.flight], ["Rotation", L.rotation]].map(([a2, b2]) => <React.Fragment key={a2}><span style={{ color: UI.faint }}>{a2}</span><span>{b2}</span></React.Fragment>)}
+                  </div>
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <span style={{ color: UI.faint, fontSize: 11.5 }}>Creatives in this line item · share of delivery</span>
+                    {L.creatives.map(([id, label, copy], j) => (
+                      <div key={id} style={{ display: "grid", gridTemplateColumns: "44px 1fr 40px", gap: 8, alignItems: "center" }}>
+                        <div style={{ width: 40 }}><Ad size="mrec" state="final" copy={copy} style={{ boxShadow: "none", borderRadius: 3 }} /></div>
+                        <span style={{ display: "grid", gap: 3 }}>
+                          <span><b>{label}</b> <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: UI.faint }}>{id}</span></span>
+                          <span style={{ height: 5, borderRadius: 3, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${P.byCreative[j]}%` }} transition={{ duration: 0.8 }} style={{ display: "block", height: "100%", background: COL.placement }} /></span>
+                        </span>
+                        <span style={{ textAlign: "right" }}>{P.byCreative[j]}%</span>
                       </div>
                     ))}
                   </div>
-                  {["Matched by size and spec", "Click tracking carries the ad ID", "Pausing a creative here pauses it on the ad server"].map((t) => (
-                    <div key={t} style={{ display: "flex", gap: 6 }}><span style={{ color: "#14804f", fontWeight: 700 }}>✓</span>{t}</div>
-                  ))}
+                  <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 8, display: "grid", gap: 5 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: UI.faint }}>Delivered</span><b>{P.done}% of {P.goal}</b></div>
+                    <div style={{ height: 8, borderRadius: 5, background: UI.canvas, overflow: "hidden" }}><motion.div initial={{ width: 0 }} animate={{ width: `${P.done}%` }} transition={{ duration: 0.9 }} style={{ height: "100%", background: P.tone === "amber" ? "#d98a12" : "#14804f" }} /></div>
+                    <span style={{ fontSize: 11.5, color: UI.sub }}>{P.tone === "amber" ? "Behind because Hindi-app inventory is smaller. Suggest widening to Pune." : "Day 9 of 21. Delivery is where it should be."}</span>
+                  </div>
                 </div>
               </Panel>
             </motion.div>
@@ -608,13 +719,13 @@ function WReports() {
     ["C", { kicker: "Hungry?", headline: "Hot in 30.", light: true, badge: false }, "Hot in 30.", "0.8%", "310", "M0 14 L13 15 L26 16 L40 16 L53 17 L66 18 L80 19"],
   ];
   return (
-    <Frame color={COL.insights} icon="insights" eyebrow="Walkthrough 6 · Reports"
+    <Frame color={COL.insights} icon="insights" eyebrow="Walkthrough 7 · Reports · Insights agent"
       title={<>The report speaks the <em>campaign’s language.</em></>}
       sub="Performance and branding campaigns show different numbers. Below them, every creative is ranked, with its trend and what made it work."
       sideTitle="What you’re seeing"
       side={["Numbers chosen for the campaign type.", "A creative leaderboard with trend lines, so fatigue is easy to spot.", "One click sends the learnings into the next brief."]}
       outcome="Results that go straight into the next brief.">
-      <AppShell active={5} crumb="Reports">
+      <AppShell active={6} crumb="Reports">
         <div style={{ display: "grid", gridTemplateRows: "auto auto 1fr", gap: 10, padding: 12, height: "100%" }}>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <div className="switch2" style={{ transform: "scale(.85)", transformOrigin: "left center" }}>
@@ -671,6 +782,7 @@ export const WALK = [
   { id: "w-agents", label: "2 · Agents", C: WAgents, notes: ["Once the brief is confirmed, the agents run in order: draft three concepts, check the chosen one and fix it, then score it.", "Everything is visible to the studio as it happens, with an activity log."] },
   { id: "w-studio", label: "3 · Studio", C: WStudio, notes: ["Edits by description: type what you want and the Creative agent makes it as a new version. Locked brand layers stay untouched; checks re-run and the score updates.", "Then comments on the same artboard, with @mentions. Try typing your own change, or tap a suggestion."] },
   { id: "w-review", label: "4 · Review", C: WReview, notes: ["The brand sees a proof with checks and scores, compares versions, and approves in one place. Legal is automatic when copy comes from the library."] },
-  { id: "w-delivery", label: "5 · Delivery", C: WDelivery, notes: ["Order → line items → creatives, the structure ad ops already knows. Each line item shows targeting, flight, rotation and attached creatives with weights.", "The Hindi line item shows language handled as its own line item; the DCO template sits on one line item as a single creative."] },
-  { id: "w-reports", label: "6 · Reports", C: WReports, notes: ["Switch between performance and branding to show different metrics. The leaderboard shows fatigue early."] },
+  { id: "w-versions", label: "5 · Versions", C: WVersions, notes: ["After approval, the Placement agent makes every version: seven placements across Affinity apps, Instagram, YouTube and Google, in English and Hindi.", "Each version is checked against its platform’s spec and sent to that platform’s ad system with its own ID. The homepage strip waits for the brand because it drops the product shot."] },
+  { id: "w-delivery", label: "6 · Delivery", C: WDelivery, notes: ["Line items with their creatives and live pacing. LI-01 rotates three concepts; LI-02 holds the DCO template; LI-03 is Hindi-language apps, slightly behind because that inventory is smaller."] },
+  { id: "w-reports", label: "7 · Reports", C: WReports, notes: ["Switch between performance and branding to show different metrics. The leaderboard shows fatigue early."] },
 ];

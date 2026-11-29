@@ -167,17 +167,96 @@ function Today() {
   );
 }
 
+/* ================================================================ North star and value */
+function NorthStar() {
+  const [camp, setCamp] = useState(60);
+  const [hrs, setHrs] = useState(18);
+  const [rate, setRate] = useState(1000);
+  const saved = camp * hrs;
+  const people = saved / 160;
+  const value = saved * rate;
+  const fmtL = (v) => (v >= 100000 ? `₹${(v / 100000).toFixed(1)} lakh` : `₹${Math.round(v).toLocaleString("en-IN")}`);
+  const pillars = [
+    ["Save cost", COL.creative, "Studio and ops hours spent on resizing, rework, trafficking and email approvals come back to the team."],
+    ["Grow revenue", COL.placement, "Campaigns go live sooner, the same studio handles more campaigns, and better results bring bigger renewals."],
+    ["Reduce risk", COL.checker, "Fewer rejected ads, no changes to brand assets or legal copy, and a record of every decision."],
+    ["Open a new business", COL.insights, "The same platform, opened to brands as self-serve once the studio relies on it."],
+  ];
+  const slider = (label, v, set, min, max, step, show) => (
+    <label style={{ display: "grid", gap: 2, fontSize: 13 }}>
+      <span style={{ display: "flex", justifyContent: "space-between" }}><span className="cap">{label}</span><b>{show}</b></span>
+      <input type="range" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} />
+    </label>
+  );
+  return (
+    <Frame full color={COL.people} icon="plan" eyebrow="What we optimise for"
+      title={<>One north star: <em>campaigns live within a day, right the first time.</em></>}
+      sub="Every agent and every screen exists to move this number. Below it: the value it creates, the inputs we manage, and what must never get worse.">
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 16, height: "100%" }}>
+        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <motion.div className="card flat" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}
+            style={{ padding: "18px 20px", display: "grid", gridTemplateColumns: "1fr auto", gap: 16, alignItems: "center", background: "linear-gradient(120deg, rgba(108,92,231,.1), rgba(255,255,255,.9))" }}>
+            <div>
+              <div className="cap" style={{ fontWeight: 700, color: COL.people }}>North star</div>
+              <div className="num" style={{ fontSize: 24, lineHeight: 1.2, marginTop: 4 }}>Share of campaigns live within one working day of the brief, with no ad rejected</div>
+              <div className="cap" style={{ marginTop: 6, fontSize: 14 }}>It moves only if every part works: briefs are clear, drafts are good, checks catch problems, the brand approves in one round, and trafficking is automatic.</div>
+            </div>
+            <div style={{ display: "grid", gap: 6, textAlign: "center" }}>
+              <div className="pill" style={{ justifyContent: "center" }}>Baseline: measured in month 1</div>
+              <div className="num" style={{ fontSize: 34, color: COL.people }}>70%</div>
+              <div className="cap" style={{ fontSize: 12 }}>illustrative target, month 12</div>
+            </div>
+          </motion.div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+            {pillars.map(([t, c, d], j) => (
+              <motion.div key={t} className="card flat pad" style={{ borderTop: `4px solid ${c}` }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + j * 0.1, duration: 0.5, ease }}>
+                <div className="lbl" style={{ fontSize: 15.5 }}>{t}</div>
+                <div className="cap" style={{ fontSize: 13.5, marginTop: 4 }}>{d}</div>
+              </motion.div>
+            ))}
+          </div>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} style={{ display: "grid", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <b style={{ fontSize: 13.5, minWidth: 120 }}>Inputs we manage</b>
+              {["Brief to live time", "First-time pass rate", "Brand review rounds", "Lift vs no-ad group", "Cost per approved ad", "Share of campaigns on the platform"].map((x) => <span key={x} className="pill" style={{ background: "#efedff", color: "#4a3fc4" }}>{x}</span>)}
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <b style={{ fontSize: 13.5, minWidth: 120 }}>Guardrails</b>
+              {["Zero changes to locked brand assets", "Zero legal-copy errors", "Brand satisfaction holds or improves", "Creative quality score holds"].map((x) => <span key={x} className="pill" style={{ background: "#fff0ec", color: "#b23a26" }}>{x}</span>)}
+            </div>
+          </motion.div>
+        </div>
+        <motion.div className="card flat pad" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.5, ease }} style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <div>
+            <div className="lbl" style={{ fontSize: 15.5 }}>What it’s worth</div>
+            <div className="cap" style={{ fontSize: 12.5 }}>Move the sliders. Defaults are illustrative; we’d set real ones in month 1.</div>
+          </div>
+          {slider("Campaigns a month", camp, setCamp, 10, 200, 5, camp)}
+          {slider("Hours saved per campaign", hrs, setHrs, 4, 40, 1, `${hrs} h`)}
+          {slider("Cost of a studio or ops hour", rate, setRate, 300, 3000, 100, `₹${rate.toLocaleString("en-IN")}`)}
+          <div style={{ display: "grid", gap: 8, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">Hours back each month</span><b className="num" style={{ fontSize: 22 }}>{saved.toLocaleString("en-IN")}</b></div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">Same as freeing up</span><b className="num" style={{ fontSize: 22 }}>{people.toFixed(1)} people</b></div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">Worth each month</span><b className="num" style={{ fontSize: 22, color: COL.people }}>{fmtL(value)}</b></div>
+          </div>
+          <div className="cap" style={{ fontSize: 12 }}>This counts saved time only. Revenue from faster go-live and better results comes on top.</div>
+        </motion.div>
+      </div>
+    </Frame>
+  );
+}
+
 /* ================================================================ 3. Platform at a glance */
 function Platform({ go, walk }) {
   const nodes = [
     ["brief", "Brief", "The brand’s request", null, COL.grey],
-    ["creative", "Creative agent", "Makes the first draft", 4, COL.creative],
-    ["checker", "Checker agent", "Catches and fixes problems", 5, COL.checker],
-    ["scoring", "Scoring agent", "Rates it before the brand sees it", 6, COL.scoring],
-    ["people", "Studio and brand", "Polish and approve", 7, COL.people],
-    ["placement", "Placement agent", "Fits every booked slot", 8, COL.placement],
+    ["creative", "Creative agent", "Makes the first draft", 5, COL.creative],
+    ["checker", "Checker agent", "Catches and fixes problems", 6, COL.checker],
+    ["scoring", "Scoring agent", "Rates it before the brand sees it", 7, COL.scoring],
+    ["people", "Studio and brand", "Polish and approve", 8, COL.people],
+    ["placement", "Placement agent", "Fits every booked slot", 9, COL.placement],
     ["live", "Live", "Ads go live", null, COL.grey],
-    ["insights", "Insights agent", "Learns what worked", 11, COL.insights],
+    ["insights", "Insights agent", "Learns what worked", 12, COL.insights],
   ];
   return (
     <Frame full color={COL.creative} icon="creative" eyebrow="The platform"
@@ -782,15 +861,18 @@ function PlacementAgent() {
 
 /* ================================================================ Line items */
 const C_B = { headline: "Two burgers. One price.", badge: false };
+/* Hindi versions (brand-approved copy in the story). Keep short: Devanagari runs wider. */
+export const HI_A = { lang: "hi", kicker: "मैच की रात?", headline: "डिनर तैयार है।", sub: "बर्गर, फ्राइज़ और ड्रिंक।", cta: "अभी ऑर्डर करें", priceLabel: "कॉम्बो", legal: "*₹199 कॉम्बो। टैक्स अलग। नियम व शर्तें लागू।" };
+export const HI_B = { ...HI_A, headline: "दो बर्गर, एक दाम।", sub: "बर्गर, फ्राइज़ और ड्रिंक, ₹199।", badge: false };
 const C_C = { kicker: "Hungry?", headline: "Hot in 30.", light: true, badge: false };
 const C_LUNCH = { kicker: "Lunch break?", headline: "Lunch, sorted.", price: "₹149", priceLabel: "LUNCH", light: true, badge: true };
 export const LINE_ITEMS = [
   { id: "LI-01", name: "Full screen · match nights", where: "Affinity apps · 320×480", target: ["Mumbai", "18–30", "Match live"], flight: "Fri–Sun, 7–11 pm", rotation: "Even in week 1, then optimised",
     creatives: [["AD-0042-IN320", "Concept A", {}, 50, "Night background on match days only"], ["AD-0043-IN320", "Concept B", C_B, 25, null], ["AD-0044-IN320", "Concept C", C_C, 25, null]] },
   { id: "LI-02", name: "Article box · all week", where: "Affinity apps · 300×250", target: ["Mumbai", "18–30"], flight: "Every day, 3 weeks", rotation: "DCO template picks per viewer",
-    creatives: [["TPL-0042", "DCO template · 24 combinations", C_LUNCH, 100, "Offers bound to the menu feed"]] },
+    creatives: [["TPL-0042", "DCO template · 24 combinations", C_LUNCH, 100, "Builds the ad per viewer: see the next slide"]] },
   { id: "LI-03", name: "Full screen · Hindi-language apps", where: "Affinity apps · 320×480", target: ["App language: Hindi", "Mumbai", "18–30"], flight: "Fri–Sun, 7–11 pm", rotation: "Even", lang: true,
-    creatives: [["AD-0042-IN320-HI", "Concept A · Hindi", {}, 50, "Hindi copy approved by the brand"], ["AD-0043-IN320-HI", "Concept B · Hindi", C_B, 50, null]] },
+    creatives: [["AD-0042-IN320-HI", "Concept A · Hindi", HI_A, 50, "Hindi copy approved by the brand"], ["AD-0043-IN320-HI", "Concept B · Hindi", HI_B, 50, "Hindi copy approved by the brand"]] },
   { id: "LI-04", name: "Homepage strip", where: "Affinity apps · 320×50", target: ["Mumbai"], flight: "Match days", rotation: "Single creative",
     creatives: [["AD-0042-BN320", "Concept A · strip", {}, 100, "Brand approved: no product shot"]] },
 ];
@@ -872,9 +954,9 @@ const VIEWERS = [
     slots: [["Kicker", "Match night?", "Live-match rule"], ["Headline", "Dinner’s sorted.", "Variant H1"], ["Offer", "₹199 combo", "Menu feed, combos"], ["Background", "Stadium at night", "Live-match rule"], ["CTA", "Order now", "Test winner"], ["Language", "English", "App language"]],
   },
   {
-    who: "Family", when: "Sunday, 7:00 pm", sig: ["Weekend dinner", "Basket size: large", "Match live: no"],
-    copy: { kicker: "Family night?", headline: "Feeds four.", price: "₹699", priceLabel: "FAMILY", light: true, badge: true, cta: "Order for 4" },
-    slots: [["Kicker", "Family night?", "Weekend rule"], ["Headline", "Feeds four.", "Variant H3"], ["Offer", "₹699 family box", "Menu feed, family items"], ["Background", "Daylight", "No live match"], ["CTA", "Order for 4", "Audience rule"], ["Language", "English", "App language"]],
+    who: "Family", when: "Sunday, 7:00 pm", sig: ["Weekend dinner", "Basket size: large", "App language: Hindi"],
+    copy: { lang: "hi", kicker: "फैमिली डिनर?", headline: "चार लोगों का खाना।", sub: "पूरे परिवार के लिए।", price: "₹699", priceLabel: "फैमिली", light: true, badge: true, cta: "ऑर्डर करें", legal: "*₹699 फैमिली बॉक्स। टैक्स अलग। नियम व शर्तें लागू।" },
+    slots: [["Kicker", "फैमिली डिनर?", "Weekend rule"], ["Headline", "चार लोगों का खाना।", "Variant H3, Hindi"], ["Offer", "₹699 family box", "Menu feed, family items"], ["Background", "Daylight", "No live match"], ["CTA", "ऑर्डर करें", "Audience rule"], ["Language", "Hindi", "App language"]],
   },
   {
     who: "Lapsed customer", when: "Thursday, 8:15 pm", sig: ["Last order: 35 days ago", "Match live: no", "Saved offers: none"],
@@ -887,12 +969,18 @@ function DCO() {
   const k = Math.max(i, 0);
   const v = VIEWERS[k];
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Placement agent · Dynamic creative (DCO)"
-      title={<>One template, <em>the right version for each viewer.</em></>}
-      sub="With DCO the ad is put together at the moment it is served, from parts the studio and brand already approved: headline, visual, offer, CTA and language. Pick a viewer."
+    <Frame color={COL.placement} icon="placement" eyebrow="Placement agent · Inside line item LI-02"
+      title={<>Inside one line item, DCO <em>picks the right version for each viewer.</em></>}
+      sub="LI-02 holds a DCO (dynamic creative) template. When the ad is served, it puts together approved parts (headline, visual, offer, CTA and language) to suit the person seeing it. Pick a viewer."
       side={["Builds each ad from approved parts only, never new copy or images.", "Picks parts by rules (time, live match, audience) and by what’s winning.", "Gives every combination its own ID, so results stay traceable."]}
       outcome="The right message for each viewer, without making thousands of ads by hand.">
-      <div style={{ display: "grid", gridTemplateColumns: "210px 1fr 270px", gap: 16, height: "100%" }}>
+      <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 12, height: "100%" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13 }}>
+        <span className="pill">Order · Bombay Bun Co.</span><span className="cap">›</span>
+        <span className="pill" style={{ background: "#fff3dd", color: "#8a5300" }}>LI-02 · Article box · all week</span><span className="cap">›</span>
+        <span className="pill" style={{ background: "#efedff", color: "#4a3fc4" }}>TPL-0042 · DCO template · 24 combinations</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "210px 1fr 270px", gap: 16, minHeight: 0 }}>
         <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
           <div className="cap" style={{ fontWeight: 600, marginBottom: 2 }}>Who is seeing the ad</div>
           {VIEWERS.map((x, j) => <Opt key={x.who} n={j + 1} title={x.who} sub={x.when} on={i === j} onClick={() => pick(j)} color={COL.placement} />)}
@@ -907,13 +995,13 @@ function DCO() {
         </div>
         <div style={{ display: "grid", gap: 10, alignContent: "start", justifyItems: "center" }}>
           <AnimatePresence mode="wait">
-            <motion.div key={k} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ width: "min(100%, 340px)" }}>
+            <motion.div key={k} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ width: "min(100%, 250px)" }}>
               <Ad size="mrec" state="final" copy={v.copy} />
             </motion.div>
           </AnimatePresence>
           <div className="card flat" style={{ padding: "6px 14px", width: "min(100%, 400px)" }}>
             {v.slots.map(([slot, val, why], j) => (
-              <motion.div key={k + slot} className="row" initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + j * 0.1 }} style={{ fontSize: 13.5, padding: "6px 0" }}>
+              <motion.div key={k + slot} className="row" initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + j * 0.1 }} style={{ fontSize: 13, padding: "4px 0" }}>
                 <span className="cap" style={{ width: 78, fontWeight: 600 }}>{slot}</span>
                 <span style={{ flex: 1 }}>{val}</span>
                 <span className="pill" style={{ fontSize: 11.5 }}>{why}</span>
@@ -942,6 +1030,7 @@ function DCO() {
             <div className="cap" style={{ fontSize: 12 }}>Traffic moves towards what works, with some kept for testing.</div>
           </div>
         </div>
+      </div>
       </div>
     </Frame>
   );
@@ -1062,7 +1151,7 @@ function Plan() {
           ))}
         </div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
-          <div className="lbl" style={{ marginBottom: 8 }}>How we’ll know it works</div>
+          <div className="lbl" style={{ marginBottom: 8 }}>How we’ll know it works: the north star, plus these inputs</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 8 }}>
             {metrics.map(([a, b]) => <div key={a} className="card flat" style={{ padding: "10px 12px" }}><div className="lbl">{a}</div><div className="cap" style={{ fontSize: 12.5 }}>{b}</div></div>)}
           </div>
@@ -1102,6 +1191,7 @@ const First90 = () => <Backup title="My first 90 days, and the team I’d run." 
 export const SLIDES = [
   { id: "intro", label: "Intro", C: Intro, notes: ["One line: a creative platform that turns a brand’s brief into ready-to-run ads.", "I’ll follow one fictional campaign end to end: Bombay Bun Co.’s ₹199 match-night combo, running in Affinity’s apps and on other platforms."] },
   { id: "today", label: "Today", C: Today, notes: ["A media brief says what to say, to whom, and where the ads run.", "The point: most of the time goes into waiting, resizing, rework and email approvals. The split is illustrative; I’d measure it first."] },
+  { id: "northstar", label: "North star", C: NorthStar, notes: ["This is the slide that frames everything as product, not features: one north star, the value behind it, the inputs we manage, and guardrails.", "North star: share of campaigns live within one working day of the brief, with no ad rejected. It only moves if every step works, which is why it’s a good north star.", "Value: save cost (hours back), grow revenue (live sooner, more campaigns per studio, better renewals), reduce risk, open a new business (self-serve). The calculator counts time only; revenue is upside.", "I’d set the baseline in month 1 with the studio and agree the target with leadership."] },
   { id: "platform", label: "Platform", C: Platform, notes: ["An agent is software that does one job on its own. Five agents here; people keep the decisions that need judgment.", "Click any agent to open it."] },
   { id: "type", label: "Type", C: TypeSlide, notes: ["The first thing the Creative agent does: decide if the brief is about sales now (performance) or about the brand (branding).", "That choice sets the formats, how many versions, how deep the review goes and which numbers we report. If the signals are close, a person decides."] },
   { id: "creative", label: "Creative", C: CreativeAgent, notes: ["Generating an ad is easy now. Our advantage is our own data on what worked on our formats.", "The draft has problems on purpose. The next agent catches them."] },
