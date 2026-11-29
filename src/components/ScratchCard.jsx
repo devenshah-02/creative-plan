@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Ad from "./Ad.jsx";
 
-/** Interactive mCanvas-style scratch card over the final ad. Calls onEvent(text) for interaction events, onEvent(null) on reset. */
+/** Interactive scratch card over the final ad. Calls onEvent(text) for interaction events, onEvent(null) on reset. */
 export default function ScratchCard({ onEvent }) {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
