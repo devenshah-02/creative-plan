@@ -146,7 +146,7 @@ h1.title em { font-style: normal; background: linear-gradient(100deg, var(--c), 
 .mobile .frame { height: auto; }
 .mobile .fbody { grid-template-columns: 1fr; }
 .mobile .stagecard { overflow: visible; padding: 16px; }
-.mobile .stagecard [style*="grid-template-columns"]:not(.appshell *) { grid-template-columns: 1fr !important; }
+.mobile .stagecard [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
 .mobile .stagecard [style*="display: flex"][style*="align-items: stretch"] { flex-direction: column; }
 .mobile .hide-m { display: none !important; }
 .mobile .phone { height: 420px; margin: 0 auto; }
@@ -162,10 +162,17 @@ h1.title em { font-style: normal; background: linear-gradient(100deg, var(--c), 
 }
 .mobile .stagecard [style*="align-items: stretch"] > div > svg { transform: rotate(90deg) !important; }
 
-.mobilehint { display: none; }
-.mobile .mobilehint { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
-.mobile .appwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
-.mobile .appshell { min-width: 960px; height: 600px !important; }
+/* product screens restack on phones */
+.mobile .appshell { height: auto !important; grid-template-rows: auto 1fr !important; }
+.mobile .appshell .rail { display: none !important; }
+.mobile .appshell .appbar2 { flex-wrap: wrap; padding: 8px 12px !important; gap: 6px !important; font-size: 12px; }
+.mobile .appshell [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+.mobile .appshell [style*="grid-template-rows"] { grid-template-rows: none !important; }
+.mobile .appshell [style*="height: 100%"] { height: auto !important; }
+.mobile .appshell [style*="overflow: hidden"]:not(svg):not(.ad-clip) { overflow: visible !important; }
+.mobile .appshell input { min-width: 0; }
 .mobile .frame, .mobile .fbody, .mobile .fbody > *, .mobile .stagearea > * { min-width: 0; max-width: 100%; }
 .mobile .appwrap { width: 100%; max-width: 100%; }
 @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.mobile .appshell [style*="width: 320px"], .mobile .appshell [style*="width: 330px"] { width: 100% !important; }
+input[type="range"] { accent-color: #6c5ce7; width: 100%; }
