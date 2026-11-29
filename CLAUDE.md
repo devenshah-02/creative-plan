@@ -10,7 +10,7 @@ to people who don't work in advertising, so **anyone must be able to follow it w
 
 There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
 - **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
-- **Product walkthrough** (`src/slides/walkthrough.jsx`): five high-fidelity product screens inside `AppShell` (top bar, icon rail): Brief (email → numbered campaign setup), Studio (layers, artboard, inspector, resizes), Review (compare versions, approval chain, comments), Delivery (trafficking table with spec checks and ad IDs, including the DCO template), Reports (type-aware KPIs, creative leaderboard, element lift). It has its own small UI kit (`UI`, `Panel`, `Chip`, `Avatar`); keep product screens at 12–13px UI text.
+- **Product walkthrough** (`src/slides/walkthrough.jsx`): six high-fidelity product screens inside `AppShell` (top bar, icon rail): Brief (email → numbered campaign setup), Agents (timeline in half-second ticks: Creative drafts three concepts with shimmer placeholders, Checker scans and fixes concept A, Scoring shows two gauges and a suggestion, then hand-off), Studio (edit by describing a change: a real text input plus suggestion chips; `interpret()` maps the request to one of three demo results; checks re-run, score updates, resizes update, then a Comments tab with pins and @mentions; auto-demo runs if the viewer doesn’t act), Review (compare versions, approval chain, comments), Delivery (order → expandable line items → creatives with weights and rotation, plus a line-item detail panel), Reports (type-aware KPIs, creative leaderboard, element lift). It has its own small UI kit (`UI`, `Panel`, `Chip`, `Avatar`); keep product screens at 12–13px UI text.
 
 Do not mention mCanvas anywhere. Say "Affinity’s apps" instead.
 
@@ -21,19 +21,19 @@ Affinity’s apps plus Instagram, YouTube and Google display. Ad ID `AD-0042`; v
 **Locked brand assets rule:** the brand’s product photo and logo may be placed and resized, never redrawn, recoloured or cropped. The burger in `Ad.jsx` stands in for the brand’s product photo. In the `draft` state it is recoloured on purpose, so the Checker’s “Locked assets” check has something to fix.
 
 Main slides (ids are URL hashes). There are **five agents**: Creative, Checker, Scoring, Placement, Insights.
-1. `intro`: what we're building, the five agents, three outcomes, “See the product” button
-2. `today`: a brand emails a brief; six manual steps; about 4 days
-3. `platform`: one brief, five agents, two human checks, shared-workspace layer; agent cards jump to slides (indexes 4, 5, 6, 7, 8, 11)
-4. `type`: branding or performance? brief signals, the agent’s call, and a switch showing how each workflow differs
-5. `creative`: Creative agent; six things it takes care of
-6. `checker`: Checker agent; seven checks, each with a readable “what it’s looking for” animation (`ScanViz`, `STEP_MS` = 3400 ms per check), then all fixes together
-7. `scoring`: Scoring agent; compliance 95 and creative 73 with weights and reasons; suggestion sent to the studio
-8. `approve`: studio and brand in one shared space
-9. `placement`: ad in context per slot, including the scratch card
-10. `platforms`: one ad, many platforms, rules labelled as examples
-11. `dco`: dynamic creative; pick a viewer and the ad is assembled from approved parts (kicker, headline, offer from the menu feed, background, CTA), with the reason for each part, the parts library and headline share shifting
-12. `insights`: what we capture (Performance vs Branding switch with different metrics), what worked (lift by creative element, fatigue), what we do next
-13. `plan`: phases, metrics, first 30 days
+1. `intro` 2. `today` 3. `platform` (agent cards jump to indexes 4, 5, 6, 7, 8, 11)
+4. `type`: branding or performance?
+5. `creative`: seven things it takes care of, including locked assets and **languages** (English and Hindi; each language’s copy approved once)
+6. `checker`: seven checks with `ScanViz` animations (`STEP_MS` 3400)
+7. `scoring`: compliance 95, creative 73 → 86 suggestion
+8. `approve`: studio and brand in one space
+9. `placement`: **every slot, every platform** (merged): six placements (Affinity full screen, article box, homepage strip, scratch card; Instagram Stories; YouTube) shown in context with each placement’s spec
+10. `lineitems`: **trafficking**: order → line items (targeting, flight, size, rotation) → creatives with weights and creative-level notes. `LINE_ITEMS` is exported and reused by the walkthrough. LI-03 shows language as its own line item, with the trade-off against creative-level language targeting
+11. `dco`: viewer picker; ad assembled from approved parts incl. a Language slot
+12. `insights`: Performance vs Branding metrics (cut by language too), element lift, next steps
+13. `plan`
+
+Language is a **dimension**, not its own slide: brief field, Creative agent item, Checker word lists, DCO slot, line-item targeting, Insights cuts. Don’t render Hindi text in ads unless a fluent reviewer has checked it; label Hindi versions instead.
 
 **Logo position is a platform rule, never a brand rule.** Each placement’s spec decides the logo zone. The brand decides logo clear space, colours, fonts and the locked assets.
 
