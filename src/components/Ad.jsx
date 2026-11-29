@@ -61,6 +61,9 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
   const [w, h] = SIZES[size];
   const draft = state === "draft";
   const night = copy.light ? false : state === "final";
+  const hi = copy.lang === "hi";
+  const FT = hi ? `"Noto Sans Devanagari", ${F}` : F;
+  const LEGAL = copy.legal ?? "*₹199 combo. Taxes extra. T&Cs apply.";
   const K = copy.kicker ?? "Match night?";
   const H = copy.headline ?? "Dinner’s sorted.";
   const SUB = copy.sub ?? null;
@@ -75,13 +78,13 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
   const mono = (cx, cy, r) => (
     <g>
       <circle cx={cx} cy={cy} r={r} fill={night ? "#F2B04A" : "#2A1A12"} />
-      <text x={cx} y={cy + r * 0.34} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * 0.85} fill={night ? "#1E1412" : "#F6E7D3"}>BB</text>
+      <text x={cx} y={cy + r * 0.34} textAnchor="middle" fontFamily={FT} fontWeight="700" fontSize={r * 0.85} fill={night ? "#1E1412" : "#F6E7D3"}>BB</text>
     </g>
   );
   const lockup = (x, y, r = 12) => (
     <g>
       {mono(x + r, y, r)}
-      <text x={x + r * 2 + 7} y={y + 3} fontFamily={F} fontWeight="700" fontSize="8.5" letterSpacing="1.6" fill={ink}>BOMBAY BUN CO.</text>
+      <text x={x + r * 2 + 7} y={y + 3} fontFamily={FT} fontWeight="700" fontSize="8.5" letterSpacing="1.6" fill={ink}>BOMBAY BUN CO.</text>
     </g>
   );
   const bokeh = night && (
@@ -94,15 +97,15 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
   const cta = (x, y, cw, ch, fs) => (
     <g>
       <rect x={x} y={y} width={cw} height={ch} rx={ch / 2} fill={night ? "#F2B04A" : "#2A1A12"} />
-      <text x={x + cw / 2} y={y + ch / 2 + fs * 0.36} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={fs} fill={night ? "#1E1412" : "#F6E7D3"}>{CTA}</text>
+      <text x={x + cw / 2} y={y + ch / 2 + fs * 0.36} textAnchor="middle" fontFamily={FT} fontWeight="700" fontSize={fs} fill={night ? "#1E1412" : "#F6E7D3"}>{CTA}</text>
     </g>
   );
   const badge = (cx, cy, r) => (
     <g>
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="#F2B04A" strokeWidth="1.5" />
       <circle cx={cx} cy={cy} r={r - 4} fill="#F2B04A" />
-      <text x={cx} y={cy + r * 0.08} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * (PRICE.length > 4 ? 0.46 : 0.56)} fill="#1E1412">{PRICE}</text>
-      <text x={cx} y={cy + r * 0.48} textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={r * 0.26} letterSpacing="1.2" fill="#1E1412">{PLABEL}</text>
+      <text x={cx} y={cy + r * 0.08} textAnchor="middle" fontFamily={FT} fontWeight="700" fontSize={r * (PRICE.length > 4 ? 0.46 : 0.56)} fill="#1E1412">{PRICE}</text>
+      <text x={cx} y={cy + r * 0.48} textAnchor="middle" fontFamily={FT} fontWeight="700" fontSize={r * 0.26} letterSpacing="1.2" fill="#1E1412">{PLABEL}</text>
     </g>
   );
 
@@ -113,15 +116,15 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         <rect width={w} height={h} fill={bg} />
         {bokeh}
         {draft ? mono(270, 30, 14) : lockup(16, 30)}
-        <text x="18" y="76" fontFamily={F} fontWeight="500" fontSize="16" fill={ink} opacity="0.8">
+        <text x="18" y="76" fontFamily={FT} fontWeight="500" fontSize="16" fill={ink} opacity="0.8">
           {draft ? <><tspan fill="#C0261A" fontWeight="700">Damn,</tspan> match night?</> : K}
         </text>
-        <text x="18" y="104" fontFamily={F} fontWeight="700" fontSize={H.length > 17 ? 22 : 27} letterSpacing="-0.6" fill={ink}>{H}</text>
-        <text x="18" y="126" fontFamily={F} fontWeight="500" fontSize="11.5" fill={ink} opacity="0.75">{SUB ?? `Burger, fries and a drink${showBadge ? "" : ", ₹199"}.`}</text>
+        <text x="18" y="104" fontFamily={FT} fontWeight="700" fontSize={H.length > 17 ? 22 : 27} letterSpacing="-0.6" fill={ink}>{H}</text>
+        <text x="18" y="126" fontFamily={FT} fontWeight="500" fontSize="11.5" fill={ink} opacity="0.75">{SUB ?? `Burger, fries and a drink${showBadge ? "" : ", ₹199"}.`}</text>
         <Burger x={150} y={110} s={1.42} uid={uid} tinted={draft} />
         {showBadge && badge(110, 160, 25)}
-        {cta(18, 190, 100, 30, 12.5)}
-        {!draft && <text x="18" y="241" fontFamily={F} fontSize="7.5" fill={ink} opacity="0.6">*₹199 combo. Taxes extra. T&amp;Cs apply.</text>}
+        {cta(18, 190, hi ? 108 : 100, 30, hi ? 11.5 : 12.5)}
+        {!draft && <text x="18" y="241" fontFamily={FT} fontSize="7.5" fill={ink} opacity="0.6">{LEGAL}</text>}
         {showZone && <rect x="230" y="1" width="69" height="54" rx="4" fill="#EF6B4F" fillOpacity="0.12" stroke="#EF6B4F" strokeWidth="1.5" strokeDasharray="5 4" />}
       </>
     );
@@ -131,13 +134,13 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         <rect width={w} height={h} fill={bg} />
         {bokeh}
         {lockup(w / 2 - 62, 36, 13)}
-        <text x={w / 2} y="96" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="19" fill={ink} opacity="0.8">{K}</text>
-        <text x={w / 2} y="134" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={H.length > 17 ? 28 : 36} letterSpacing="-0.8" fill={ink}>{H}</text>
-        <text x={w / 2} y="160" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="13" fill={ink} opacity="0.75">{SUB ?? `Burger, fries and a drink${showBadge ? "" : ", ₹199"}.`}</text>
+        <text x={w / 2} y="96" textAnchor="middle" fontFamily={FT} fontWeight="500" fontSize="19" fill={ink} opacity="0.8">{K}</text>
+        <text x={w / 2} y="134" textAnchor="middle" fontFamily={FT} fontWeight="700" fontSize={H.length > 17 ? 28 : 36} letterSpacing="-0.8" fill={ink}>{H}</text>
+        <text x={w / 2} y="160" textAnchor="middle" fontFamily={FT} fontWeight="500" fontSize="13" fill={ink} opacity="0.75">{SUB ?? `Burger, fries and a drink${showBadge ? "" : ", ₹199"}.`}</text>
         <Burger x={50} y={200} s={2.2} uid={uid} tinted={draft} />
         {showBadge && badge(62, 196, 30)}
         {cta(w / 2 - 74, 404, 148, 40, 15)}
-        {!draft && <text x={w / 2} y="466" textAnchor="middle" fontFamily={F} fontSize="9" fill={ink} opacity="0.6">*₹199 combo. Taxes extra. T&amp;Cs apply.</text>}
+        {!draft && <text x={w / 2} y="466" textAnchor="middle" fontFamily={FT} fontSize="9" fill={ink} opacity="0.6">{LEGAL}</text>}
       </>
     );
   } else if (size === "story") {
@@ -146,8 +149,8 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         <rect width={w} height={h} fill={bg} />
         {bokeh}
         {lockup(24, 58, 10)}
-        <text x={w / 2} y="104" textAnchor="middle" fontFamily={F} fontWeight="500" fontSize="12" fill={ink} opacity="0.8">{K}</text>
-        <text x={w / 2} y="128" textAnchor="middle" fontFamily={F} fontWeight="700" fontSize={H.length > 17 ? 15 : 20} letterSpacing="-0.4" fill={ink}>{H}</text>
+        <text x={w / 2} y="104" textAnchor="middle" fontFamily={FT} fontWeight="500" fontSize="12" fill={ink} opacity="0.8">{K}</text>
+        <text x={w / 2} y="128" textAnchor="middle" fontFamily={FT} fontWeight="700" fontSize={H.length > 17 ? 15 : 20} letterSpacing="-0.4" fill={ink}>{H}</text>
         <Burger x={30} y={140} s={1.2} uid={uid} />
         {showBadge && badge(146, 160, 18)}
         {cta(w / 2 - 50, 262, 100, 28, 11)}
@@ -158,8 +161,8 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
       <>
         <rect width={w} height={h} fill={bg} />
         {mono(22, 25, 13)}
-        <text x="42" y="30" fontFamily={F} fontWeight="700" fontSize="12.5" fill={ink}>Dinner’s sorted.</text>
-        <text x="146" y="30" fontFamily={F} fontWeight="600" fontSize="11" fill={accent}>₹199 combo</text>
+        <text x="42" y="30" fontFamily={FT} fontWeight="700" fontSize="12.5" fill={ink}>{H}</text>
+        <text x="146" y="30" fontFamily={FT} fontWeight="600" fontSize="11" fill={accent}>{PRICE} {hi ? "कॉम्बो" : "combo"}</text>
         {cta(236, 11, 76, 28, 11)}
       </>
     );
@@ -169,8 +172,8 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
         <rect width={w} height={h} fill={bg} />
         {bokeh}
         {lockup(18, 26, 10)}
-        <text x="20" y="72" fontFamily={F} fontWeight="500" fontSize="14" fill={ink} opacity="0.8">Match night?</text>
-        <text x="20" y="98" fontFamily={F} fontWeight="700" fontSize="23" letterSpacing="-0.5" fill={ink}>Dinner’s sorted.</text>
+        <text x="20" y="72" fontFamily={FT} fontWeight="500" fontSize="14" fill={ink} opacity="0.8">{K}</text>
+        <text x="20" y="98" fontFamily={FT} fontWeight="700" fontSize="23" letterSpacing="-0.5" fill={ink}>{H}</text>
         <Burger x={196} y={58} s={1.15} uid={uid} />
         <circle cx="66" cy="132" r="15" fill="#fff" opacity="0.92" />
         <path d="M62 124 L74 132 L62 140 Z" fill="#1E1412" />
@@ -183,7 +186,7 @@ export default function Ad({ state = "final", size = "mrec", showZone = false, c
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className={className}
       style={{ display: "block", width: "100%", height: "auto", borderRadius: size === "strip" ? 6 : 10, boxShadow: "0 18px 40px rgba(20,22,31,.18)", ...style }}
-      role="img" aria-label="Bombay Bun Co. ad: Match night? Dinner’s sorted.">
+      role="img" aria-label={`Bombay Bun Co. ad: ${K} ${H}`}>
       <Defs uid={uid} />
       {body}
     </svg>
