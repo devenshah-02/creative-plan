@@ -5,7 +5,7 @@ An interactive, presenter-friendly walkthrough of an AI creative platform: four 
 and one ad ID from brief to learning.
 
 Built with React 18, Vite and Framer Motion. Ads are drawn as SVG, so they stay sharp
-at any size. Fictional brand (Kesari Cold Brew); figures are illustrative.
+at any size. Fictional brand (Bombay Bun Co., a Mumbai burger chain); figures are illustrative.
 
 ## Run locally
 
@@ -27,6 +27,7 @@ npm run dev
 | → / Space / PageDown | Next slide |
 | ← / PageUp | Previous slide |
 | N | Speaker notes |
+| B | Jump to the backup slides (first 90 days, cost, self-serve) and back |
 | R | Replay the current slide’s animation |
 | F | Full screen |
 | Home / End | First / last slide |
