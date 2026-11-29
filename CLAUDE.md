@@ -10,7 +10,7 @@ to people who don't work in advertising, so **anyone must be able to follow it w
 
 There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
 - **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
-- **Product walkthrough** (`src/slides/walkthrough.jsx`): five screens of how the product looks (brief intake, agents at work, shared workspace, platforms, library).
+- **Product walkthrough** (`src/slides/walkthrough.jsx`): five high-fidelity product screens inside `AppShell` (top bar, icon rail): Brief (email → numbered campaign setup), Studio (layers, artboard, inspector, resizes), Review (compare versions, approval chain, comments), Delivery (trafficking table with spec checks and ad IDs, including the DCO template), Reports (type-aware KPIs, creative leaderboard, element lift). It has its own small UI kit (`UI`, `Panel`, `Chip`, `Avatar`); keep product screens at 12–13px UI text.
 
 Do not mention mCanvas anywhere. Say "Affinity’s apps" instead.
 
@@ -21,18 +21,21 @@ Affinity’s apps plus Instagram, YouTube and Google display. Ad ID `AD-0042`; v
 **Locked brand assets rule:** the brand’s product photo and logo may be placed and resized, never redrawn, recoloured or cropped. The burger in `Ad.jsx` stands in for the brand’s product photo. In the `draft` state it is recoloured on purpose, so the Checker’s “Locked assets” check has something to fix.
 
 Main slides (ids are URL hashes). There are **five agents**: Creative, Checker, Scoring, Placement, Insights.
-1. `intro`: what we're building in one line, the five agents, three outcomes, “See the product” button
-2. `today`: a brand emails a brief; six manual steps; about 4 days in total
-3. `platform`: one brief, five agents, two human checks, plus the shared-workspace layer; agent cards jump to their slides (indexes 4, 5, 6, 7, 8, 10)
-4. `type`: branding or performance? Signals highlighted in the brief, the agent’s call, and a switch showing how each workflow differs
-5. `creative`: Creative agent; click the six things it takes care of
-6. `checker`: Checker agent; seven checks run in turn, each with a live “what it’s looking for” animation (`ScanViz`), then all fixes applied together
-7. `scoring`: Scoring agent; compliance score 95 and creative score 73 with weights and reasons, plus the suggestion sent to the studio
+1. `intro`: what we're building, the five agents, three outcomes, “See the product” button
+2. `today`: a brand emails a brief; six manual steps; about 4 days
+3. `platform`: one brief, five agents, two human checks, shared-workspace layer; agent cards jump to slides (indexes 4, 5, 6, 7, 8, 11)
+4. `type`: branding or performance? brief signals, the agent’s call, and a switch showing how each workflow differs
+5. `creative`: Creative agent; six things it takes care of
+6. `checker`: Checker agent; seven checks, each with a readable “what it’s looking for” animation (`ScanViz`, `STEP_MS` = 3400 ms per check), then all fixes together
+7. `scoring`: Scoring agent; compliance 95 and creative 73 with weights and reasons; suggestion sent to the studio
 8. `approve`: studio and brand in one shared space
-9. `placement`: Placement agent; ad in context per slot, including the scratch card
-10. `platforms`: one ad, many platforms, each platform’s rules (labelled as examples)
-11. `insights`: Insights agent; what happened, what worked, what we do next
-12. `plan`: three phases, five metrics, first 30 days
+9. `placement`: ad in context per slot, including the scratch card
+10. `platforms`: one ad, many platforms, rules labelled as examples
+11. `dco`: dynamic creative; pick a viewer and the ad is assembled from approved parts (kicker, headline, offer from the menu feed, background, CTA), with the reason for each part, the parts library and headline share shifting
+12. `insights`: what we capture (Performance vs Branding switch with different metrics), what worked (lift by creative element, fatigue), what we do next
+13. `plan`: phases, metrics, first 30 days
+
+**Logo position is a platform rule, never a brand rule.** Each placement’s spec decides the logo zone. The brand decides logo clear space, colours, fonts and the locked assets.
 
 Backup slides (`backup: true`, B key): personalise (Versions), cost, self-serve, first-90.
 
@@ -59,7 +62,7 @@ Backup slides (`backup: true`, B key): personalise (Versions), cost, self-serve,
 | `outcome`, `outcomeLabel` | the outcome panel and its label |
 | `full` | hides the side panel |
 
-`Ad` props:
+`Ad` props (also `copy` for DCO: `{ kicker, headline, sub, cta, price, priceLabel, badge, light }`):
 - `state`: `draft`, `fixed` or `final`. Each state is described below.
 - `size`: `mrec` 300×250, `tall` 320×480, `strip` 320×50, `video` 320×180, `story` 180×320.
 - `showZone`: shows the publisher's logo zone.
@@ -75,7 +78,8 @@ Hotspot boxes in `story.jsx` (`CREATIVE_PARAMS`, `CHECKS`) are in the ad's own c
 `useCycle(count, ms, delay)` auto-advances options until the viewer clicks one; `pick(k)` stops the cycle.
 
 ## 5. Copy rules (strict)
-- Plain language that someone outside advertising understands. Explain terms the first time: brief, agent, placement.
+- Plain language that someone outside advertising understands. Explain terms the first time: brief, agent, placement, DCO.
+- **No AI jargon** (no “AI”, “model”, “prompt”, “LLM”, “generated by AI”). Call agents “agents” and describe what they do. Light creative-industry terms are welcome: key visual, master, resizes, artboard, safe zone, CTA, proof, trafficking, brand guidelines. Don’t overdo it.
 - No "X, not Y" and no slogan contrasts (not just / rather than / instead of). No AI filler (seamless, unlock, leverage, robust, elevate).
 - Platform names (Affinity apps, Instagram, YouTube, Google display) are fine as destinations; never draw their logos. Platform rules on screen are labelled as examples.
 - All numbers are illustrative. Don't add new statistics. Keep the existing ones consistent: about 4 days today and about 1 day with the platform; compliance score 95; creative score 73 → 86; versions A/B/C at 1.6/1.1/0.8%; +35% orders vs no-ad group; 0.2% unmatched; 1,240 versions (480 + 760); about 2 hours to brand sign-off.
