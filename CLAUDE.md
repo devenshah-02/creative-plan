@@ -10,14 +10,17 @@ to people who don't work in advertising, so **anyone must be able to follow it w
 
 There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
 - **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
-- **Product walkthrough** (`src/slides/walkthrough.jsx`): seven high-fidelity product screens inside `AppShell` (top bar, icon rail), following the same order as the story. Each eyebrow names the matching story agent.
-  1. Brief: email → numbered campaign setup, incl. type, languages, locked assets.
-  2. Agents: Creative drafts three concepts, Checker scans and fixes concept A, Scoring shows gauges and a suggestion, then hand-off.
-  3. Studio: edit by describing a change (`interpret()` maps a request to one of three demo results), checks re-run, score updates, resizes update, then Comments with pins and @mentions.
-  4. Review: compare v3/v4, approval chain, comments.
-  5. Versions: the Placement agent makes 7 versions × 2 languages from the approved master, checks each against its platform spec (`DESTS`), and sends them to the Affinity ad server, Meta Ads and Google Ads; the homepage strip waits for the brand.
-  6. Delivery: order → line items (`LINE_ITEMS` from story.jsx) with creatives, rotation, each creative’s share of delivery, and live pacing (`PACE`).
-  7. Reports: type-aware KPIs, creative leaderboard, element lift.
+- **Product walkthrough** (`src/slides/walkthrough.jsx`): nine product screens inside `AppShell`, in the real order of work. Each eyebrow names the matching story agent. Screens 3, 7 and 8 are the **deep** ones.
+  1. Brief: booking imported from the OMS (order BB-0412, line items) + the brand’s email → numbered campaign setup, languages, locked assets.
+  2. Agents: draft three concepts, check and fix, score, hand-off.
+  3. **Checks (deep)**: `useCheckerRun` timeline (find → fix → re-check), `ScanViz` / `FixViz`, a Rule panel per check (`RULES`: rule text, source and version, owner, what it may auto-fix), override with a reason, audit log, lifecycle bar.
+  4. Studio: edit by describing a change; comments (the ops comment explains why the strip needs the brand’s OK).
+  5. Review: compare versions, approval chain.
+  6. Versions: 7 versions × 2 languages, checked against each platform spec and exported in its format. **Nothing is sent here.**
+  7. **Trafficking (deep)**: line items already exist from the booking. Each version is matched → uploaded (platform ID appears) → platform review → associated with a rotation rule → live. The Meta row is rejected (landing page didn’t load), fixed and resubmitted; the strip waits for the brand. Sync log maps our ID to each platform ID.
+  8. **Delivery (deep)**: pacing per line item, creative share with pause/resume, alerts with one-click fixes (make Concept B the lead; add Pune to LI-03), all pushed to the ad server and logged.
+  9. Reports.
+  Real-world facts behind screen 7: GAM rotation types are even, optimised, manual weights and sequential; DV360 reviews a creative before it can serve and then it is assigned to a line item; Meta’s structure is campaign → ad set → ad (+ creative), creatives can’t be edited once created, and creative or targeting changes trigger a new review.
   It has its own small UI kit (`UI`, `Panel`, `Chip`, `Avatar`); keep product screens at 12–13px UI text.
 
 Do not mention mCanvas anywhere. Say "Affinity’s apps" instead.
@@ -34,7 +37,7 @@ Main slides (ids are URL hashes). There are **five agents**: Creative, Checker, 
 4. `platform` (agent cards jump to indexes 5, 6, 7, 8, 9, 12)
 5. `type`: branding or performance?
 6. `creative`: seven things it takes care of, including locked assets and **languages** (English and Hindi; each language’s copy approved once)
-7. `checker`: seven checks with `ScanViz` animations (`STEP_MS` 3400)
+7. `checker`: find → fix → re-check on the shared `useCheckerRun` timeline (about 38 s); `ScanViz` while finding, `FixViz` while fixing
 8. `scoring`: compliance 95, creative 73 → 86 suggestion
 9. `approve`: studio and brand in one space
 10. `placement`: **every slot, every platform** (merged): six placements (Affinity full screen, article box, homepage strip, scratch card; Instagram Stories; YouTube) shown in context with each placement’s spec
