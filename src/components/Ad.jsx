@@ -5,7 +5,7 @@ import React, { useId } from "react";
   The burger stands in for the brand's own product photo, which agents must never alter.
 
   state: "draft"  – problems the Checker agent catches: profanity, logo in the publisher's corner,
-                    no terms line, and the product photo recoloured by the AI.
+                    no terms line, and the product photo recoloured in the draft.
          "fixed"  – all of those fixed; warm light background, price as text.
          "final"  – after the studio's edit: dark match-night background and a ₹199 badge.
   size:  "mrec" 300x250 | "tall" 320x480 | "strip" 320x50 | "video" 320x180 | "story" 180x320
