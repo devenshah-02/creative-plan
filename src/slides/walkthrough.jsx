@@ -2,13 +2,13 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Ad from "../components/Ad.jsx";
 import { Frame, Icon, Reveal, useSteps, ease } from "../components/ui.jsx";
-import { COL, CAPTURE, LINE_ITEMS, HI_A } from "./story.jsx";
+import { COL, CAPTURE, LINE_ITEMS, HI_A, CHECKS, FIXED, useCheckerRun, statusColor, FixViz, ScanViz, HotAd, Note } from "./story.jsx";
 
 /* ---------- product UI kit (scoped to the walkthrough) ---------- */
 const UI = {
   surface: "#ffffff", canvas: "#f4f5f8", line: "#e7e9ef", text: "#14161f", sub: "#5d6377", faint: "#9298aa", accent: "#4f46e5",
 };
-const RAIL = [["brief", "Brief"], ["creative", "Agents"], ["studio", "Studio"], ["checker", "Review"], ["placement", "Versions"], ["live", "Delivery"], ["insights", "Reports"]];
+const RAIL = [["brief", "Brief"], ["creative", "Agents"], ["checker", "Checks"], ["studio", "Studio"], ["people", "Review"], ["plan", "Versions"], ["placement", "Traffic"], ["live", "Delivery"], ["insights", "Reports"]];
 
 function Lock({ small }) {
   return (
@@ -35,11 +35,11 @@ function AppShell({ active, crumb, children }) {
         <span className="hide-m" style={{ padding: "5px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Share</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", minHeight: 0 }}>
-        <div className="rail" style={{ borderRight: `1px solid ${UI.line}`, padding: "10px 6px", display: "grid", gap: 4, alignContent: "start", background: "#fafbfc" }}>
+        <div className="rail" style={{ borderRight: `1px solid ${UI.line}`, padding: "6px 5px", display: "grid", gap: 2, alignContent: "start", background: "#fafbfc" }}>
           {RAIL.map(([ic, name], j) => (
-            <div key={name} style={{ display: "grid", justifyItems: "center", gap: 3, padding: "8px 0", borderRadius: 10, background: j === active ? "#eceefe" : "transparent", color: j === active ? UI.accent : UI.faint }}>
-              <span style={{ width: 18 }}><Icon name={ic} /></span>
-              <span style={{ fontSize: 10.5, fontWeight: 600 }}>{name}</span>
+            <div key={name} style={{ display: "grid", justifyItems: "center", gap: 1, padding: "3px 0", borderRadius: 9, background: j === active ? "#eceefe" : "transparent", color: j === active ? UI.accent : UI.faint }}>
+              <span style={{ width: 15 }}><Icon name={ic} /></span>
+              <span style={{ fontSize: 9.5, fontWeight: 600 }}>{name}</span>
             </div>
           ))}
         </div>
@@ -81,8 +81,8 @@ function WBrief() {
   const deliver = [["Affinity apps", "Full screen 320×480 · Article 300×250 · Homepage 320×50"], ["Instagram", "Story 1080×1920"], ["YouTube", "15s pre-roll"], ["Google display", "300×250 · 320×50"]];
   return (
     <Frame color={COL.insights} icon="brief" eyebrow="Walkthrough 1 · Brief · Creative agent reads it"
-      title={<>The brief turns into a <em>campaign setup</em>, line by line.</>}
-      sub="The account manager drops in the brand’s email. Each detail is pulled into the setup and numbered back to the line it came from."
+      title={<>The booking and the brief become <em>one campaign setup.</em></>}
+      sub="Line items arrive from the booking. The account manager drops in the brand’s email, and each detail is pulled into the setup, numbered back to the line it came from."
       sideTitle="What you’re seeing"
       side={["Every field links back to the line in the brief it came from.", "Campaign type is detected, and can be changed in one click.", <><b>Brand assets come in locked:</b> the product shot and logo can be placed and resized, never retouched.</>]}
       outcome="One clean setup that every agent and every person works from.">
@@ -102,8 +102,11 @@ function WBrief() {
           </Panel>
           <Panel title="Campaign setup" right={<Chip tone="violet">Auto-filled · check and confirm</Chip>}>
             <div style={{ padding: "4px 12px", display: "grid" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${UI.line}`, fontSize: 12 }}>
+                <Chip tone="green">Booking</Chip><span>Order BB-0412 · 4 line items imported from the OMS (sizes, dates, targeting)</span>
+              </div>
               {fields.map(([k, label, val]) => (
-                <div key={label} style={{ display: "grid", gridTemplateColumns: "20px 110px 1fr", alignItems: "center", gap: 8, padding: "5px 0", borderBottom: `1px solid ${UI.line}` }}>
+                <div key={label} style={{ display: "grid", gridTemplateColumns: "20px 110px 1fr", alignItems: "center", gap: 8, padding: "3px 0", borderBottom: `1px solid ${UI.line}` }}>
                   <span style={{ color: UI.accent, fontWeight: 700, fontSize: 11 }}>{k}</span>
                   <span style={{ color: UI.faint, fontSize: 12 }}>{label}</span>
                   <Reveal show={n >= k} y={4} style={{ fontSize: 13 }}>{val}</Reveal>
@@ -111,7 +114,7 @@ function WBrief() {
               ))}
               <div style={{ padding: "8px 0 4px", color: UI.faint, fontSize: 12 }}>Deliverables</div>
               {deliver.map(([p, d], j) => (
-                <Reveal key={p} show={n >= 7} y={4} style={{ display: "flex", gap: 8, alignItems: "baseline", padding: "3px 0", fontSize: 12.5, transitionDelay: `${j * 60}ms` }}>
+                <Reveal key={p} show={n >= 7} y={4} style={{ display: "flex", gap: 8, alignItems: "baseline", padding: "1px 0", fontSize: 12, transitionDelay: `${j * 60}ms` }}>
                   <span style={{ width: 14, height: 14, borderRadius: 4, background: UI.accent, color: "#fff", display: "inline-grid", placeItems: "center", fontSize: 10 }}>✓</span>
                   <b style={{ minWidth: 100 }}>{p}</b><span style={{ color: UI.sub }}>{d}</span>
                 </Reveal>
@@ -347,17 +350,17 @@ function WStudio() {
   const box = layers[sel][2];
   const comments = [
     ["PD", COL.people, "Brand manager", result.first, { left: "8%", top: "8%" }],
-    ["MK", COL.placement, "Ops", "Homepage strip drops the burger at 320×50. @PD can you approve that one?", { left: "60%", top: "62%" }],
+    ["MK", COL.placement, "Ops", "The 320×50 homepage strip is too small for the burger photo, so it shows only the logo, headline and price. @PD can you approve that version?", { left: "60%", top: "62%" }],
     ["AR", COL.creative, "Designer", "Done: day versions use the warm background. @SV ready for the brand.", null],
   ];
   return (
-    <Frame color={COL.creative} icon="studio" eyebrow="Walkthrough 3 · Studio · Creative agent edits"
+    <Frame color={COL.creative} icon="studio" eyebrow="Walkthrough 4 · Studio · Creative agent edits"
       title={<>Edit the ad by <em>describing the change</em>, then talk it through.</>}
       sub="Type what you want, or tap a suggestion. The Creative agent makes the edit, the checks re-run and the score updates. Then the team comments on the same artboard."
       sideTitle="What you’re seeing"
       side={["Edits in plain words, applied by the Creative agent as a new version.", "Locked brand layers stay untouched; checks re-run on every edit.", "Comments pinned to the artboard, with @mentions for the next person."]}
       outcome="Faster changes, with every edit checked and every decision on record.">
-      <AppShell active={2} crumb="Studio">
+      <AppShell active={3} crumb="Studio">
         <div style={{ display: "grid", gridTemplateRows: "auto 1fr 84px", height: "100%" }}>
           <div style={{ display: "grid", gap: 6, padding: "8px 12px", background: UI.surface, borderBottom: `1px solid ${UI.line}` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -459,13 +462,13 @@ function WReview() {
   const n = useSteps([700, 1600, 2600, 3600, 4800]);
   const chain = [["Studio lead", "AR", COL.creative, "Approved 12:10", 1], ["Brand manager", "PD", COL.people, n >= 4 ? "Approved 14:32" : "Reviewing", 4], ["Legal", "LG", COL.grey, "Auto: library copy", 1]];
   return (
-    <Frame color={COL.people} icon="checker" eyebrow="Walkthrough 4 · Review · Studio and brand"
+    <Frame color={COL.people} icon="checker" eyebrow="Walkthrough 5 · Review · Studio and brand"
       title={<>The brand reviews a proof <em>with the reasons beside it.</em></>}
       sub="Checks and scores sit at the top. The two versions are compared side by side, and the approval chain shows exactly who is next."
       sideTitle="What you’re seeing"
       side={["Checks and both scores come with every proof.", "Compare versions side by side, with what changed called out.", "A clear approval chain: studio, brand, then legal if needed."]}
       outcome="Sign-off in one round, with every decision on record.">
-      <AppShell active={3} crumb="Review">
+      <AppShell active={4} crumb="Review">
         <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 10, padding: 12, height: "100%" }}>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <Chip tone="green">✓ 7 of 7 checks</Chip><Chip tone="red">Compliance 95</Chip><Chip tone="violet">Creative 86</Chip><Chip>Brand guidelines v3</Chip>
@@ -544,16 +547,15 @@ function WVersions() {
   const shown = (j) => t >= 1 + j * 2;
   const checked = (j) => t >= 4 + j * 2;
   const stripOk = t >= 24;
-  const dests = [["Affinity ad server", "4 versions × 2 languages", 22, 27], ["Meta Ads", "Instagram story × 2 languages", 24, 29], ["Google Ads", "YouTube and display × 2 languages", 26, 32]];
-  const s = sel >= 0 ? VERS[sel] : null;
+    const s = sel >= 0 ? VERS[sel] : null;
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 5 · Versions · Placement agent"
+    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 6 · Versions · Placement agent"
       title={<>One approved master becomes <em>every version, for every platform.</em></>}
-      sub="The Placement agent makes a version for each booked placement and language, checks each against its platform’s spec, then sends them out. Click a version to see its spec."
+      sub="The Placement agent makes a version for each booked placement and language, checks each against its platform’s spec, and exports it in that platform’s format. Click a version to see its spec."
       sideTitle="What you’re seeing"
-      side={["Seven versions from one master, in English and Hindi.", "Each version checked against its own platform’s spec.", "Sent to each platform’s ad system with its own ID; the strip waits for the brand."]}
-      outcome="Every platform gets the right version the same day the master is approved.">
-      <AppShell active={4} crumb="Versions">
+      side={["Seven versions from one master, in English and Hindi.", "Each version checked against its own platform’s spec and exported in its format.", "The strip waits for the brand because it leaves out the product shot."]}
+      outcome="Every booked placement has a checked version ready the day the master is approved.">
+      <AppShell active={5} crumb="Versions">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 250px", gap: 10, padding: 12, height: "100%" }}>
           <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 10, minHeight: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -597,23 +599,16 @@ function WVersions() {
               </AnimatePresence>
             </div>
           </div>
-          <Panel title="Send to platforms">
-            <div style={{ padding: 12, display: "grid", gap: 12, alignContent: "start" }}>
-              {dests.map(([name, what, start, end]) => {
-                const p = Math.max(0, Math.min(1, (t - start) / (end - start)));
-                return (
-                  <div key={name} style={{ display: "grid", gap: 4 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}><b>{name}</b><span style={{ color: p >= 1 ? "#14804f" : UI.faint, fontWeight: 600 }}>{p >= 1 ? "✓ Sent" : p > 0 ? "Sending…" : "Queued"}</span></div>
-                    <span style={{ fontSize: 11.5, color: UI.sub }}>{what}</span>
-                    <div style={{ height: 6, borderRadius: 4, background: UI.canvas, overflow: "hidden" }}><div style={{ width: `${p * 100}%`, height: "100%", background: p >= 1 ? "#14804f" : COL.placement, transition: "width .5s" }} /></div>
-                  </div>
-                );
-              })}
-              <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 10, fontSize: 12, color: UI.sub, display: "grid", gap: 6 }}>
-                <span style={{ display: "flex", gap: 6 }}><span style={{ color: stripOk ? "#14804f" : "#4f46e5" }}>{stripOk ? "✓" : "●"}</span>{stripOk ? "Homepage strip approved by the brand" : "Homepage strip drops the burger: waiting for the brand"}</span>
-                <span style={{ display: "flex", gap: 6 }}><span style={{ color: "#14804f" }}>✓</span>Each version keeps its own ad ID</span>
+          <Panel title="Export, per platform">
+            <div style={{ padding: 12, display: "grid", gap: 10, alignContent: "start", fontSize: 12 }}>
+              {[["Affinity ad server", "HTML5 zip with click tag, under 150 KB; scratch card with tracked events"], ["Meta Ads", "1080×1920 image or video for Stories, text kept clear of the edges"], ["Google Ads", "15 s video for YouTube; 300×250 HTML5 or image for display"]].map(([a2, b2]) => (
+                <div key={a2} style={{ display: "grid", gap: 2 }}><b>{a2}</b><span style={{ color: UI.sub }}>{b2}</span></div>
+              ))}
+              <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 10, display: "grid", gap: 6, color: UI.sub }}>
+                <span style={{ display: "flex", gap: 6 }}><span style={{ color: stripOk ? "#14804f" : "#4f46e5" }}>{stripOk ? "✓" : "●"}</span>{stripOk ? "Brand approved the homepage strip without the product shot" : "Homepage strip is too small for the burger photo: waiting for the brand"}</span>
+                <span style={{ display: "flex", gap: 6 }}><span style={{ color: "#14804f" }}>✓</span>Each version gets its own ad ID</span>
               </div>
-              {t >= 32 && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ justifySelf: "start", padding: "6px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Next: line items →</motion.span>}
+              {t >= 26 && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ justifySelf: "start", padding: "6px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Next: trafficking →</motion.span>}
             </div>
           </Panel>
         </div>
@@ -631,75 +626,304 @@ const DESTS = [
   ["Google display", "Banner", "mrec", 0, ["300×250 within file limit", "Click tracking carries the ad ID", "Terms line readable"]],
 ];
 
-/* ================================================================ W6. Delivery: line items and live delivery */
-const PACE = {
-  "LI-01": { goal: "3 lakh views", done: 62, pace: "On pace", tone: "green", byCreative: [52, 26, 22] },
-  "LI-02": { goal: "4 lakh views", done: 58, pace: "On pace", tone: "green", byCreative: [100] },
-  "LI-03": { goal: "1 lakh views", done: 41, pace: "Slightly behind", tone: "amber", byCreative: [50, 50] },
-  "LI-04": { goal: "2 lakh views", done: 70, pace: "Ahead", tone: "blue", byCreative: [100] },
-};
-function WDelivery() {
-  const [sel, setSel] = useState(0);
-  const L = LINE_ITEMS[sel];
-  const P = PACE[L.id];
+/* ---------- lifecycle bar shared by the deep screens ---------- */
+const LIFE = ["Draft", "Checked", "Scored", "In review", "Approved", "Versioned", "Uploaded", "Platform review", "Live"];
+function Lifecycle({ at }) {
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 6 · Delivery · Placement agent"
-      title={<>Line items, their creatives, <em>and how they’re delivering.</em></>}
-      sub="Each booking is a line item on the ad server. Click one to see which creatives sit in it, how they rotate, and how delivery is pacing."
+    <div style={{ display: "flex", gap: 3, alignItems: "center", flexWrap: "wrap" }}>
+      {LIFE.map((s, j) => (
+        <React.Fragment key={s}>
+          <span style={{ fontSize: 10.5, fontWeight: 700, padding: "2px 7px", borderRadius: 6, background: j === at ? UI.text : j < at ? "#e7f6ee" : "#f1f2f6", color: j === at ? "#fff" : j < at ? "#14804f" : UI.faint }}>{s}</span>
+          {j < LIFE.length - 1 && <span style={{ color: UI.faint, fontSize: 10 }}>›</span>}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+function SyncLog({ lines, title = "Sync log" }) {
+  return (
+    <Panel title={title} right={<span style={{ fontSize: 11, color: UI.faint }}>latest first</span>}>
+      <div style={{ padding: "8px 10px", display: "grid", gap: 5, alignContent: "start", fontFamily: "var(--mono)", fontSize: 10.8, lineHeight: 1.45 }}>
+        {[...lines].reverse().map(([time, txt, tone], j) => (
+          <motion.div key={time + txt} initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: j === 0 ? 0 : 0 }} style={{ display: "grid", gridTemplateColumns: "40px 1fr", gap: 6, color: tone === "bad" ? "#c2412d" : tone === "ok" ? "#14804f" : UI.sub }}>
+            <span style={{ color: UI.faint }}>{time}</span><span>{txt}</span>
+          </motion.div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+/* ================================================================ W3. Checks and fixes (deep) */
+const RULES = [
+  ["Clicks must use the ad server’s click macro. HTTPS only. File under 150 KB.", "Placement spec · Affinity full screen v12", "Ad ops", "Yes: swap in the click macro"],
+  ["No profanity or slang on family-rated apps. English and Hindi word lists.", "Word lists EN·HI v7", "Trust and safety", "Yes: rewrite from approved alternatives"],
+  ["Under 30% similarity to any ad in the competitor and stock library.", "Competitor library, refreshed daily", "Studio lead", "No: blocked above the limit"],
+  ["Product shot and logo must match the brand’s files exactly. Position and size may change.", "Bombay Bun Co. brand guidelines v3", "Brand manager", "Yes: restore the original file"],
+  ["Logo clear space at least 12 px. Brand colours and fonts only.", "Bombay Bun Co. brand guidelines v3", "Brand manager", "Yes: adjust spacing"],
+  ["Logo inside this placement’s logo zone. Top-right corner kept clear for the app.", "Placement spec · Affinity article box v12", "Ad ops", "Yes: move into the logo zone"],
+  ["Every price needs the approved terms line.", "Legal library v2", "Legal", "Yes: insert from the library only"],
+];
+function WChecks() {
+  const [run, setRun] = useState(0);
+  const [sel, setSel] = useState(-1);
+  const [override, setOverride] = useState(false);
+  const R = useCheckerRun(run);
+  const show = sel >= 0 ? sel : R.phase === "scan" ? Math.max(0, R.scanIdx) : R.phase === "fix" ? R.fixIdx : 3;
+  const rule = RULES[show];
+  const log = [
+    ["12:02", "Concept A v1 received from the Creative agent"],
+    ...CHECKS.map(([t], k) => (R.found(k) ? [`12:0${2 + Math.floor(k / 3)}`, `${t}: ${FIXED.includes(k) ? "problem found" : "pass"}`, FIXED.includes(k) ? "bad" : "ok"] : null)).filter(Boolean),
+    ...FIXED.map((k) => (R.fixedK(k) ? ["12:04", `${CHECKS[k][0]}: fixed automatically`, "ok"] : null)).filter(Boolean),
+    ...(R.phase === "done" ? [["12:05", "v2 saved · all 7 checks re-run: pass", "ok"], ["12:05", "Sent to the Scoring agent"]] : []),
+    ...(override ? [["12:06", "Override requested by AR: reason required, sent to studio lead"]] : []),
+  ];
+  return (
+    <Frame color={COL.checker} icon="checker" eyebrow="Walkthrough 3 · Checks and fixes · Checker agent"
+      title={<>Every check runs against a <em>rule someone owns.</em></>}
+      sub="Watch the Checker agent find, fix and re-check. Click any check to see the exact rule, where it comes from, who owns it, and what it is allowed to fix."
       sideTitle="What you’re seeing"
-      side={["Order → line items → creatives, synced with the ad server.", "Rotation per line item, and each creative’s share of delivery.", "Live pacing against the booked goal, so problems show early."]}
-      outcome="Ad ops sees trafficking and delivery in one place, without building line items by hand.">
-      <AppShell active={5} crumb="Delivery">
-        <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 10, padding: 12, height: "100%" }}>
-          <Panel title="Order · Bombay Bun Co. · Match-night combo" right={<Chip tone="green">✓ Synced 5 min ago</Chip>}>
-            <div>
-              <div style={{ display: "grid", gridTemplateColumns: "1.6fr 0.5fr 1fr", gap: 8, padding: "7px 12px", fontSize: 11, color: UI.faint, borderBottom: `1px solid ${UI.line}` }}>
-                <span>Line item</span><span>Creatives</span><span>Delivery</span>
+      side={["Each check runs against a versioned rulebook: brand guidelines, placement specs, word lists, the legal library.", "Fixes happen in plain view, then every check re-runs on the new version.", "Overrides need a reason and the rule owner’s OK, and they are logged."]}
+      outcome="Rules are explicit and owned, so the agent’s decisions can be trusted and audited.">
+      <AppShell active={2} crumb="Checks">
+        <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, padding: 10, height: "100%" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <Lifecycle at={R.phase === "done" ? 1 : 0} />
+            <button onClick={() => { setRun((x) => x + 1); setSel(-1); setOverride(false); }} style={{ border: `1px solid ${UI.line}`, background: UI.surface, borderRadius: 7, padding: "4px 10px", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}>Run again</button>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "190px 1fr 240px", gap: 10, minHeight: 0 }}>
+            <Panel title="Checks" right={<span style={{ fontSize: 10.5, color: UI.faint }}>{R.phase === "scan" ? "1 · Find" : R.phase === "fix" ? "2 · Fix" : R.phase === "recheck" ? "3 · Re-check" : "Done"}</span>}>
+              <div style={{ padding: 6, display: "grid", gap: 2 }}>
+                {CHECKS.map(([t], k) => {
+                  const st = R.status(k);
+                  return (
+                    <button key={t} onClick={() => setSel(k)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, border: 0, borderRadius: 7, padding: "6px 8px", cursor: "pointer", textAlign: "left", background: show === k ? "#eceefe" : "transparent" }}>
+                      <span style={{ fontSize: 12, fontWeight: 600 }}>{t}</span>
+                      <span style={{ fontSize: 10.5, fontWeight: 700, color: statusColor(st), whiteSpace: "nowrap", animation: st.endsWith("…") ? "blink 1s infinite" : "none" }}>{st}</span>
+                    </button>
+                  );
+                })}
               </div>
-              {LINE_ITEMS.map((x, j) => {
-                const p = PACE[x.id];
-                return (
-                  <button key={x.id} onClick={() => setSel(j)} style={{ display: "grid", gridTemplateColumns: "1.6fr 0.5fr 1fr", gap: 8, alignItems: "center", width: "100%", border: 0, textAlign: "left", padding: "10px 12px", cursor: "pointer", background: sel === j ? "#f3f2ff" : "transparent", borderBottom: `1px solid ${UI.line}` }}>
-                    <span><b style={{ display: "block", fontSize: 12.5 }}>{x.name}</b><span style={{ fontSize: 11, color: UI.faint }}>{x.id} · {x.where}</span></span>
-                    <span><Chip tone="violet">{x.creatives.length}</Chip></span>
-                    <span style={{ display: "grid", gap: 3 }}>
-                      <span style={{ height: 6, borderRadius: 4, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${p.done}%` }} transition={{ duration: 0.8, delay: j * 0.1 }} style={{ display: "block", height: "100%", background: COL.placement }} /></span>
-                      <span style={{ fontSize: 11, color: UI.sub }}>{p.done}% · {p.pace}</span>
-                    </span>
-                  </button>
-                );
-              })}
+            </Panel>
+            <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, minHeight: 0, justifyItems: "center" }}>
+              <div style={{ width: 250, position: "relative" }}>
+                <motion.div animate={{ opacity: R.adFixed ? 0 : 1 }} transition={{ duration: 0.6 }}><HotAd state="draft" showZone={show === 5 && !R.adFixed} box={!R.adFixed ? CHECKS[show][4] : null} color={R.phase === "fix" ? COL.creative : COL.checker} /></motion.div>
+                <motion.div style={{ position: "absolute", inset: 0 }} animate={{ opacity: R.adFixed ? 1 : 0 }} transition={{ duration: 0.6 }}><HotAd state="fixed" box={R.adFixed && sel >= 0 ? CHECKS[show][5] : null} color="#148a5b" /></motion.div>
+              </div>
+              <div style={{ width: "100%", transform: "scale(.92)", transformOrigin: "top center" }}>
+                {sel < 0 && R.phase === "scan" && R.scanIdx >= 0 && <ScanViz k={R.scanIdx} done={R.found(R.scanIdx)} />}
+                {sel < 0 && R.phase === "fix" && <FixViz k={R.fixIdx} />}
+                {sel < 0 && R.phase === "recheck" && <Note color={COL.insights}><b>Fixes applied as v2.</b> Re-running all seven checks…</Note>}
+                {(sel >= 0 || R.phase === "done") && <Note color={R.phase === "done" ? "#148a5b" : COL.checker}><b>{CHECKS[show][0]}:</b> {CHECKS[show][2]} {R.phase === "done" && <span className="ok">{CHECKS[show][3]}</span>}</Note>}
+              </div>
             </div>
-          </Panel>
-          <AnimatePresence mode="wait">
-            <motion.div key={sel} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} style={{ display: "grid", gap: 10, alignContent: "start" }}>
-              <Panel title={`${L.id} · ${L.name}`} right={<Chip tone={P.tone}>{P.pace}</Chip>}>
-                <div style={{ padding: 12, display: "grid", gap: 10, fontSize: 12.5 }}>
-                  <div style={{ display: "grid", gridTemplateColumns: "70px 1fr", gap: "4px 8px" }}>
-                    {[["Targeting", L.target.join(", ")], ["Flight", L.flight], ["Rotation", L.rotation]].map(([a2, b2]) => <React.Fragment key={a2}><span style={{ color: UI.faint }}>{a2}</span><span>{b2}</span></React.Fragment>)}
-                  </div>
-                  <div style={{ display: "grid", gap: 6 }}>
-                    <span style={{ color: UI.faint, fontSize: 11.5 }}>Creatives in this line item · share of delivery</span>
-                    {L.creatives.map(([id, label, copy], j) => (
-                      <div key={id} style={{ display: "grid", gridTemplateColumns: "44px 1fr 40px", gap: 8, alignItems: "center" }}>
-                        <div style={{ width: 40 }}><Ad size="mrec" state="final" copy={copy} style={{ boxShadow: "none", borderRadius: 3 }} /></div>
-                        <span style={{ display: "grid", gap: 3 }}>
-                          <span><b>{label}</b> <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: UI.faint }}>{id}</span></span>
-                          <span style={{ height: 5, borderRadius: 3, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${P.byCreative[j]}%` }} transition={{ duration: 0.8 }} style={{ display: "block", height: "100%", background: COL.placement }} /></span>
-                        </span>
-                        <span style={{ textAlign: "right" }}>{P.byCreative[j]}%</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 8, display: "grid", gap: 5 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: UI.faint }}>Delivered</span><b>{P.done}% of {P.goal}</b></div>
-                    <div style={{ height: 8, borderRadius: 5, background: UI.canvas, overflow: "hidden" }}><motion.div initial={{ width: 0 }} animate={{ width: `${P.done}%` }} transition={{ duration: 0.9 }} style={{ height: "100%", background: P.tone === "amber" ? "#d98a12" : "#14804f" }} /></div>
-                    <span style={{ fontSize: 11.5, color: UI.sub }}>{P.tone === "amber" ? "Behind because Hindi-app inventory is smaller. Suggest widening to Pune." : "Day 9 of 21. Delivery is where it should be."}</span>
+            <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, minHeight: 0 }}>
+              <Panel title="Rule" right={<Chip tone="blue">{rule[1].split(" · ")[0].split(" v")[0]}</Chip>}>
+                <div style={{ padding: 10, display: "grid", gap: 6, fontSize: 12 }}>
+                  <span style={{ lineHeight: 1.45 }}>{rule[0]}</span>
+                  {[["Source", rule[1]], ["Owner", rule[2]], ["Auto-fix", rule[3]]].map(([a2, b2]) => (
+                    <div key={a2} style={{ display: "grid", gridTemplateColumns: "56px 1fr", gap: 6 }}><span style={{ color: UI.faint }}>{a2}</span><span>{b2}</span></div>
+                  ))}
+                  <button onClick={() => setOverride(true)} disabled={override} style={{ justifySelf: "start", border: `1px solid ${UI.line}`, background: override ? "#f3f2ff" : UI.surface, color: override ? UI.accent : UI.text, borderRadius: 7, padding: "4px 9px", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}>{override ? "Override sent for approval" : "Override with a reason"}</button>
+                </div>
+              </Panel>
+              <SyncLog title="Audit log" lines={log} />
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    </Frame>
+  );
+}
+
+/* ================================================================ W7. Trafficking (deep) */
+const TRAF = [
+  { v: "Full screen · English", id: "AD-0042-IN320", dest: "Affinity ad server", obj: "LI-01 · Full screen · match nights", why: "320×480 · English · match nights", pid: "AFF-883104", assoc: "Even · 1 of 3", flow: "ok" },
+  { v: "Full screen · Hindi", id: "AD-0042-IN320-HI", dest: "Affinity ad server", obj: "LI-03 · Hindi-language apps", why: "320×480 · Hindi", pid: "AFF-883105", assoc: "Even · 1 of 2", flow: "ok" },
+  { v: "Article box · DCO template", id: "TPL-0042", dest: "Affinity ad server", obj: "LI-02 · Article box · all week", why: "300×250 · template", pid: "AFF-883110", assoc: "Single · builds per viewer", flow: "ok" },
+  { v: "Homepage strip", id: "AD-0042-BN320", dest: "Affinity ad server", obj: "LI-04 · Homepage strip", why: "320×50", pid: "AFF-883112", assoc: "Single", flow: "brand" },
+  { v: "Instagram Story · English", id: "AD-0042-IG916", dest: "Meta Ads", obj: "Ad set · Mumbai 18–30 · Stories", why: "9:16 · English", pid: "META 2384…07", assoc: "Ad 1 of 2 in the ad set", flow: "reject" },
+  { v: "YouTube pre-roll", id: "AD-0042-YT15", dest: "Google Ads", obj: "Ad group · Match nights · 15 s", why: "15 s video", pid: "GADS 6915…22", assoc: "Optimised by the platform", flow: "ok" },
+];
+const STEPS = ["Booking imported", "Matched", "Uploaded", "Platform review", "Associated", "Live"];
+function trafState(row, t, j) {
+  // t: half-second ticks. Each row starts a little later. Returns [stepIndex, label, tone]
+  const s = t - j * 2;
+  if (row.flow === "brand" && s < 26) return s < 4 ? [1, "Matched", "grey"] : [1, "Waiting for brand OK", "violet"];
+  if (row.flow === "brand") s;
+  if (s < 2) return [0, "Booking imported", "grey"];
+  if (s < 5) return [1, "Matched", "grey"];
+  if (s < 8) return [2, "Uploading…", "blue"];
+  if (row.flow === "reject") {
+    if (s < 12) return [3, "In platform review", "amber"];
+    if (s < 17) return [3, "Rejected: landing page didn’t load", "red"];
+    if (s < 21) return [3, "Fixed · resubmitted", "amber"];
+  } else if (s < 12) return [3, "In platform review", "amber"];
+  if (s < (row.flow === "reject" ? 24 : 14)) return [4, "Associated", "blue"];
+  return [5, "Live", "green"];
+}
+function WTrafficking() {
+  const [t, setT] = useState(0);
+  const [sel, setSel] = useState(4);
+  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 500); return () => clearInterval(id); }, []);
+  const r = TRAF[sel];
+  const [stepIdx, label, tone] = trafState(r, t, sel);
+  const time = (n) => `12:${String(10 + n).padStart(2, "0")}`;
+  const lines = [["12:08", "Booking imported from the OMS: order BB-0412, 4 line items"], ["12:08", "Missing Meta ad set created with ad ops’ approval"]];
+  TRAF.forEach((row, j) => {
+    const [si, lb] = trafState(row, t, j);
+    if (si >= 2) lines.push([time(j), `${row.id} uploaded to ${row.dest} · ${row.pid}`]);
+    if (row.flow === "reject" && lb.startsWith("Rejected")) lines.push([time(j + 3), `Meta review: rejected, landing page didn’t load on mobile`, "bad"]);
+    if (row.flow === "reject" && si >= 3 && (lb.startsWith("Fixed") || si >= 4)) lines.push([time(j + 4), "Landing link fixed (UTM typo) · resubmitted for review"]);
+    if (si >= 4) lines.push([time(j + 5), `${row.id} attached to ${row.obj.split(" · ")[0]} · ${row.assoc}`, "ok"]);
+    if (row.flow === "brand" && lb.startsWith("Waiting")) lines.push([time(j + 1), `${row.id}: held until the brand approves the version without the product shot`]);
+  });
+  const live = TRAF.filter((row, j) => trafState(row, t, j)[0] === 5).length;
+  return (
+    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 7 · Trafficking · Placement agent"
+      title={<>From approved versions to <em>live line items</em>, step by step.</>}
+      sub="Line items already exist from the booking. Each version is matched to one, uploaded, reviewed by that platform, attached with a rotation rule, then goes live. Click a row to follow it."
+      sideTitle="What you’re seeing"
+      side={["Line items come from the booking (OMS); only missing ones are created, with ad ops’ approval.", "Every platform reviews ads itself. Rejections come back with a reason and are fixed and resubmitted.", "Our ad ID is mapped to each platform’s own ID, so reporting joins up later."]}
+      outcome="Trafficking is a tracked job with clear states, so nothing is lost between systems.">
+      <AppShell active={6} crumb="Trafficking">
+        <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, padding: 10, height: "100%" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <Lifecycle at={live === TRAF.length ? 8 : 7} />
+            <span style={{ display: "flex", gap: 6 }}><Chip tone="green">{live} of {TRAF.length} live</Chip><Chip>Order BB-0412</Chip></span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1.45fr 1fr", gap: 10, minHeight: 0 }}>
+            <Panel title="Versions → destinations">
+              <div>
+                <div style={{ display: "grid", gridTemplateColumns: "1.15fr 1.25fr 1fr", gap: 8, padding: "6px 10px", fontSize: 10.5, color: UI.faint, borderBottom: `1px solid ${UI.line}` }}>
+                  <span>Version</span><span>Destination</span><span>Status</span>
+                </div>
+                {TRAF.map((row, j) => {
+                  const [si, lb, tn] = trafState(row, t, j);
+                  return (
+                    <button key={row.id} onClick={() => setSel(j)} style={{ display: "grid", gridTemplateColumns: "1.15fr 1.25fr 1fr", gap: 8, alignItems: "center", width: "100%", border: 0, textAlign: "left", padding: "7px 10px", cursor: "pointer", background: sel === j ? "#f3f2ff" : "transparent", borderBottom: `1px solid ${UI.line}` }}>
+                      <span><b style={{ display: "block", fontSize: 12 }}>{row.v}</b><span style={{ fontFamily: "var(--mono)", fontSize: 10, color: UI.faint }}>{row.id}</span></span>
+                      <span><span style={{ display: "block", fontSize: 11.5 }}>{row.obj}</span><span style={{ fontSize: 10.5, color: UI.faint }}>{row.dest}</span></span>
+                      <span style={{ display: "grid", gap: 3 }}>
+                        <span style={{ display: "flex", gap: 2 }}>{STEPS.map((_, q) => <i key={q} style={{ flex: 1, height: 4, borderRadius: 2, background: q < si ? "#14804f" : q === si ? ({ red: "#c2412d", amber: "#d98a12", violet: "#6c5ce7", green: "#14804f" }[tn] || "#2f6fde") : "#e8eaf0" }} />)}</span>
+                        <Chip tone={tn}>{lb}</Chip>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Panel>
+            <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, minHeight: 0 }}>
+              <Panel title={r.v} right={<Chip tone={tone}>{label}</Chip>}>
+                <div style={{ padding: 10, display: "grid", gap: 6, fontSize: 11.8 }}>
+                  {[["Our ID", r.id], ["Platform ID", stepIdx >= 2 ? r.pid : "after upload"], ["Goes to", `${r.dest} · ${r.obj}`], ["Matched on", r.why], ["Rotation", r.assoc]].map(([a2, b2]) => (
+                    <div key={a2} style={{ display: "grid", gridTemplateColumns: "72px 1fr", gap: 6 }}><span style={{ color: UI.faint }}>{a2}</span><span style={{ fontFamily: a2.includes("ID") ? "var(--mono)" : undefined }}>{b2}</span></div>
+                  ))}
+                  <div style={{ display: "flex", gap: 3, marginTop: 4 }}>
+                    {STEPS.map((s2, q) => <span key={s2} style={{ flex: 1, textAlign: "center", fontSize: 9.5, fontWeight: 700, padding: "3px 2px", borderRadius: 5, background: q < stepIdx ? "#e7f6ee" : q === stepIdx ? UI.text : "#f1f2f6", color: q < stepIdx ? "#14804f" : q === stepIdx ? "#fff" : UI.faint }}>{s2}</span>)}
                   </div>
                 </div>
               </Panel>
-            </motion.div>
-          </AnimatePresence>
+              <SyncLog lines={lines.slice(-9)} />
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    </Frame>
+  );
+}
+
+/* ================================================================ W8. Delivery monitoring (deep) */
+const PACE0 = {
+  "LI-01": { goal: "3 lakh views", done: 62, pace: "On pace", tone: "green", share: [52, 26, 22] },
+  "LI-02": { goal: "4 lakh views", done: 58, pace: "On pace", tone: "green", share: [100] },
+  "LI-03": { goal: "1 lakh views", done: 41, pace: "Behind", tone: "amber", share: [50, 50] },
+  "LI-04": { goal: "2 lakh views", done: 70, pace: "Ahead", tone: "blue", share: [100] },
+};
+function WDelivery() {
+  const [sel, setSel] = useState(0);
+  const [swapped, setSwapped] = useState(false);
+  const [widened, setWidened] = useState(false);
+  const [paused, setPaused] = useState({});
+  const [log, setLog] = useState([["09:00", "Daily sync with the ad server: 4 line items, 7 creatives"], ["09:02", "Meta ad approved after resubmission (40 min)", "ok"]]);
+  const add = (txt, tone) => setLog((l) => [...l, [new Date().toTimeString().slice(0, 5), txt, tone]]);
+  const L = LINE_ITEMS[sel];
+  const P = { ...PACE0[L.id] };
+  if (L.id === "LI-01" && swapped) P.share = [30, 50, 20];
+  if (L.id === "LI-03" && widened) { P.pace = "On pace (forecast)"; P.tone = "green"; }
+  const alerts = [
+    !swapped && ["LI-01", "Concept A is tiring: click-through down 30% since day 6, once people saw it 4+ times.", "Make Concept B the lead", () => { setSwapped(true); setSel(0); add("LI-01 weights updated on the ad server: A 30% · B 50% · C 20%", "ok"); }],
+    !widened && ["LI-03", "Behind pace: Hindi-language app inventory is smaller in Mumbai.", "Add Pune to targeting", () => { setWidened(true); setSel(2); add("LI-03 targeting updated: Mumbai + Pune · forecast back on pace", "ok"); }],
+  ].filter(Boolean);
+  return (
+    <Frame color={COL.placement} icon="live" eyebrow="Walkthrough 8 · Delivery · Placement agent"
+      title={<>Live delivery: <em>spot problems early and fix them in place.</em></>}
+      sub="Each line item’s pacing, each creative’s share, and alerts with a one-click fix. Every change is pushed to the ad server and logged. Try the alerts."
+      sideTitle="What you’re seeing"
+      side={["Pacing per line item against the booked goal.", "Alerts for fatigue and under-delivery, each with a suggested fix.", "Pause a creative or change weights; the ad server updates and the change is logged."]}
+      outcome="Ad ops fixes delivery in minutes, with the reason and the change on record.">
+      <AppShell active={7} crumb="Delivery">
+        <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, padding: 10, height: "100%" }}>
+          <Lifecycle at={8} />
+          <div style={{ display: "grid", gridTemplateColumns: "230px 1fr 250px", gap: 10, minHeight: 0 }}>
+            <Panel title="Line items">
+              <div>
+                {LINE_ITEMS.map((x, j) => {
+                  const p = { ...PACE0[x.id] };
+                  if (x.id === "LI-03" && widened) { p.pace = "On pace"; p.tone = "green"; }
+                  return (
+                    <button key={x.id} onClick={() => setSel(j)} style={{ display: "grid", gap: 4, width: "100%", border: 0, textAlign: "left", padding: "8px 10px", cursor: "pointer", background: sel === j ? "#f3f2ff" : "transparent", borderBottom: `1px solid ${UI.line}` }}>
+                      <span style={{ display: "flex", justifyContent: "space-between", gap: 6 }}><b style={{ fontSize: 12 }}>{x.name}</b><Chip tone={p.tone}>{p.pace}</Chip></span>
+                      <span style={{ height: 5, borderRadius: 3, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${p.done}%` }} transition={{ duration: 0.8, delay: j * 0.1 }} style={{ display: "block", height: "100%", background: p.tone === "amber" ? "#d98a12" : "#14804f" }} /></span>
+                      <span style={{ fontSize: 10.5, color: UI.faint }}>{x.id} · {p.done}% of {p.goal}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Panel>
+            <AnimatePresence mode="wait">
+              <motion.div key={sel + String(swapped) + String(widened)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} style={{ minHeight: 0 }}>
+                <Panel title={`${L.id} · ${L.name}`} right={<Chip tone={P.tone}>{P.pace}</Chip>} style={{ height: "100%" }}>
+                  <div style={{ padding: 10, display: "grid", gap: 8, fontSize: 12 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "62px 1fr", gap: "3px 8px" }}>
+                      <span style={{ color: UI.faint }}>Targeting</span><span>{L.id === "LI-03" && widened ? "App language: Hindi, Mumbai + Pune, 18–30" : L.target.join(", ")}</span>
+                      <span style={{ color: UI.faint }}>Rotation</span><span>{L.id === "LI-01" && swapped ? "Manual weights (set by ops)" : L.rotation}</span>
+                    </div>
+                    <span style={{ color: UI.faint, fontSize: 11 }}>Creatives · share of views</span>
+                    {L.creatives.map(([id, label, copy], j) => {
+                      const off = paused[id];
+                      return (
+                        <div key={id} style={{ display: "grid", gridTemplateColumns: "40px 1fr 34px 54px", gap: 8, alignItems: "center", opacity: off ? 0.45 : 1 }}>
+                          <div style={{ width: 38 }}><Ad size="mrec" state="final" copy={copy} style={{ boxShadow: "none", borderRadius: 3 }} /></div>
+                          <span style={{ display: "grid", gap: 3 }}>
+                            <b style={{ fontSize: 11.5 }}>{label}</b>
+                            <span style={{ height: 5, borderRadius: 3, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${off ? 0 : P.share[j]}%` }} transition={{ duration: 0.8 }} style={{ display: "block", height: "100%", background: COL.placement }} /></span>
+                          </span>
+                          <span style={{ fontSize: 11.5, textAlign: "right" }}>{off ? "0%" : `${P.share[j]}%`}</span>
+                          <button onClick={() => { setPaused((p) => ({ ...p, [id]: !off })); add(`${id} ${off ? "resumed" : "paused"} on the ad server by MK`, off ? "ok" : undefined); }} style={{ border: `1px solid ${UI.line}`, background: UI.surface, borderRadius: 6, fontSize: 10.5, fontWeight: 600, padding: "3px 0", cursor: "pointer" }}>{off ? "Resume" : "Pause"}</button>
+                        </div>
+                      );
+                    })}
+                    <div style={{ borderTop: `1px solid ${UI.line}`, paddingTop: 6, display: "flex", justifyContent: "space-between" }}><span style={{ color: UI.faint }}>Delivered</span><b>{P.done}% of {P.goal} · day 9 of 21</b></div>
+                  </div>
+                </Panel>
+              </motion.div>
+            </AnimatePresence>
+            <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, minHeight: 0 }}>
+              <Panel title={`Alerts · ${alerts.length}`}>
+                <div style={{ padding: 8, display: "grid", gap: 8 }}>
+                  {alerts.length === 0 && <span style={{ fontSize: 12, color: "#14804f", fontWeight: 600 }}>✓ No open alerts</span>}
+                  {alerts.map(([li, txt, act, fn]) => (
+                    <motion.div key={li} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: "grid", gap: 6, padding: 8, borderRadius: 8, background: "#fff8ec", border: "1px solid #f3dcae" }}>
+                      <span style={{ fontSize: 11.5 }}><b>{li}</b> · {txt}</span>
+                      <button onClick={fn} style={{ justifySelf: "start", border: 0, borderRadius: 6, background: UI.text, color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 9px", cursor: "pointer" }}>{act}</button>
+                    </motion.div>
+                  ))}
+                </div>
+              </Panel>
+              <SyncLog lines={log.slice(-6)} />
+            </div>
+          </div>
         </div>
       </AppShell>
     </Frame>
@@ -719,13 +943,13 @@ function WReports() {
     ["C", { kicker: "Hungry?", headline: "Hot in 30.", light: true, badge: false }, "Hot in 30.", "0.8%", "310", "M0 14 L13 15 L26 16 L40 16 L53 17 L66 18 L80 19"],
   ];
   return (
-    <Frame color={COL.insights} icon="insights" eyebrow="Walkthrough 7 · Reports · Insights agent"
+    <Frame color={COL.insights} icon="insights" eyebrow="Walkthrough 9 · Reports · Insights agent"
       title={<>The report speaks the <em>campaign’s language.</em></>}
       sub="Performance and branding campaigns show different numbers. Below them, every creative is ranked, with its trend and what made it work."
       sideTitle="What you’re seeing"
       side={["Numbers chosen for the campaign type.", "A creative leaderboard with trend lines, so fatigue is easy to spot.", "One click sends the learnings into the next brief."]}
       outcome="Results that go straight into the next brief.">
-      <AppShell active={6} crumb="Reports">
+      <AppShell active={8} crumb="Reports">
         <div style={{ display: "grid", gridTemplateRows: "auto auto 1fr", gap: 10, padding: 12, height: "100%" }}>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <div className="switch2" style={{ transform: "scale(.85)", transformOrigin: "left center" }}>
@@ -778,11 +1002,13 @@ function WReports() {
 }
 
 export const WALK = [
-  { id: "w-brief", label: "1 · Brief", C: WBrief, notes: ["Each field is numbered back to the line in the brief. Campaign type is detected but confirmed by a person.", "Product shot and logo arrive locked."] },
-  { id: "w-agents", label: "2 · Agents", C: WAgents, notes: ["Once the brief is confirmed, the agents run in order: draft three concepts, check the chosen one and fix it, then score it.", "Everything is visible to the studio as it happens, with an activity log."] },
-  { id: "w-studio", label: "3 · Studio", C: WStudio, notes: ["Edits by description: type what you want and the Creative agent makes it as a new version. Locked brand layers stay untouched; checks re-run and the score updates.", "Then comments on the same artboard, with @mentions. Try typing your own change, or tap a suggestion."] },
-  { id: "w-review", label: "4 · Review", C: WReview, notes: ["The brand sees a proof with checks and scores, compares versions, and approves in one place. Legal is automatic when copy comes from the library."] },
-  { id: "w-versions", label: "5 · Versions", C: WVersions, notes: ["After approval, the Placement agent makes every version: seven placements across Affinity apps, Instagram, YouTube and Google, in English and Hindi.", "Each version is checked against its platform’s spec and sent to that platform’s ad system with its own ID. The homepage strip waits for the brand because it drops the product shot."] },
-  { id: "w-delivery", label: "6 · Delivery", C: WDelivery, notes: ["Line items with their creatives and live pacing. LI-01 rotates three concepts; LI-02 holds the DCO template; LI-03 is Hindi-language apps, slightly behind because that inventory is smaller."] },
-  { id: "w-reports", label: "7 · Reports", C: WReports, notes: ["Switch between performance and branding to show different metrics. The leaderboard shows fatigue early."] },
+  { id: "w-brief", label: "1 · Brief", C: WBrief, notes: ["Booking and brief: line items come from the booking; the brief is turned into a numbered campaign setup. Product shot and logo arrive locked."] },
+  { id: "w-agents", label: "2 · Agents", C: WAgents, notes: ["The agents run in order: draft three concepts, check and fix the chosen one, score it."] },
+  { id: "w-checks", label: "3 · Checks", C: WChecks, notes: ["Deep screen. Find, fix, re-check, with the rulebook behind every check: source, owner, version, what it may fix.", "Overrides need a reason and the rule owner’s OK; everything is in the audit log.", "If asked ‘who maintains the rules?’: brand guidelines by the brand manager, placement specs by ad ops, word lists by trust and safety, legal by legal."] },
+  { id: "w-studio", label: "4 · Studio", C: WStudio, notes: ["Edit by describing a change; checks re-run; then comments with @mentions. The ops comment explains why the strip needs the brand’s OK."] },
+  { id: "w-review", label: "5 · Review", C: WReview, notes: ["Compare versions, approval chain, comments. The brand approves the master and the exceptions, not every version."] },
+  { id: "w-versions", label: "6 · Versions", C: WVersions, notes: ["Every version for every placement and language, checked against its platform spec and exported in that platform’s format. Nothing is sent yet."] },
+  { id: "w-traffic", label: "7 · Trafficking", C: WTrafficking, notes: ["Deep screen. Line items come from the booking; versions are matched, uploaded, reviewed by each platform, attached with a rotation rule, then go live.", "Watch the Instagram row: Meta rejects it (landing page didn’t load), the link is fixed, it is resubmitted and approved. On Meta, any change to a creative triggers a fresh review.", "Every version keeps our ID mapped to the platform’s own ID, which is what makes reporting join up."] },
+  { id: "w-delivery", label: "8 · Delivery", C: WDelivery, notes: ["Deep screen. Pacing per line item, creative share, alerts with one-click fixes (make Concept B the lead; add Pune), pause and resume, all pushed to the ad server and logged."] },
+  { id: "w-reports", label: "9 · Reports", C: WReports, notes: ["Type-aware numbers, creative leaderboard, element lift, fatigue."] },
 ];

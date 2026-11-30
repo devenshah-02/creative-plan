@@ -26,7 +26,7 @@ function useCycle(count, ms = 2800, delay = 900) {
 }
 
 /** Ad with an optional highlight box, given in the ad's own coordinates. */
-function HotAd({ state, size = "mrec", box, color, showZone, style }) {
+export function HotAd({ state, size = "mrec", box, color, showZone, style }) {
   const [w, h] = AD_SIZE[size];
   return (
     <div style={{ position: "relative", borderRadius: 10, overflow: "hidden", ...style }}>
@@ -39,7 +39,7 @@ function HotAd({ state, size = "mrec", box, color, showZone, style }) {
   );
 }
 
-function Opt({ on, onClick, n, title, sub, color }) {
+export function Opt({ on, onClick, n, title, sub, color }) {
   return (
     <button className={`opt ${on ? "on" : ""}`} style={{ "--c": color }} onClick={onClick} aria-pressed={on}>
       <span className="ic">{n}</span>
@@ -51,7 +51,7 @@ function Opt({ on, onClick, n, title, sub, color }) {
   );
 }
 
-function Note({ color, children }) {
+export function Note({ color, children }) {
   return (
     <motion.div key={String(children)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}
       className="card flat pad" style={{ borderLeft: `4px solid ${color}`, fontSize: 15 }}>
@@ -435,7 +435,7 @@ function Mark({ on, kind, children }) {
 }
 
 /* ================================================================ 5. Checker agent */
-const CHECKS = [
+export const CHECKS = [
   ["File works", "Opening the file, measuring its size and testing the click link", "The click link was typed into the code, so clicks wouldn’t be counted.", "Link fixed, so every click is counted.", [14, 186, 108, 38], [14, 186, 108, 38], "fixed"],
   ["Words", "Reading every word, including text inside the image", "“Damn” isn’t allowed on family apps.", "Headline rewritten.", [12, 58, 200, 52], [12, 58, 200, 52], "fixed"],
   ["Copying", "Comparing with competitor ads and stock images", "Closest match is 8% similar: original.", "Nothing to fix.", [0, 0, 300, 250], [0, 0, 300, 250], "pass"],
@@ -444,8 +444,8 @@ const CHECKS = [
   ["Publisher rules", "Checking this placement’s spec: safe zones, logo zone, size", "The logo sat in the app’s reserved corner. Each placement’s spec decides where the logo can go.", "Logo moved into this placement’s logo zone.", [228, 0, 72, 56], [12, 16, 130, 30], "fixed"],
   ["Legal", "Looking for terms next to every price", "The price was shown without terms.", "Terms line added.", [10, 230, 280, 16], [10, 230, 280, 16], "fixed"],
 ];
-const STEP_MS = 3400;
-function BurgerThumb({ tint }) {
+const STEP_MS = 3000;
+export function BurgerThumb({ tint }) {
   return (
     <svg viewBox="0 0 100 86" width="78" style={{ filter: tint ? "hue-rotate(-40deg) saturate(1.5)" : undefined }}>
       <ellipse cx="50" cy="80" rx="46" ry="5" fill="#000" opacity=".2" /><path d="M6 64 H94 Q94 80 78 80 H22 Q6 80 6 64 Z" fill="#c47a35" />
@@ -454,7 +454,7 @@ function BurgerThumb({ tint }) {
     </svg>
   );
 }
-function ScanViz({ k, done }) {
+export function ScanViz({ k, done }) {
   const box = { position: "relative", overflow: "hidden", borderRadius: 14, background: "rgba(255,255,255,.9)", boxShadow: "inset 0 0 0 1px rgba(16,19,34,.08)", padding: 12, minHeight: 116, "--c": COL.checker };
   const res = (t, bad = true) => <motion.span initial={{ opacity: 0 }} animate={{ opacity: done ? 1 : 0 }} style={{ fontWeight: 700, fontSize: 13, color: bad ? COL.checker : "#148a5b" }}>{t}</motion.span>;
   let inner = null;
@@ -563,55 +563,163 @@ function ScanViz({ k, done }) {
     </motion.div>
   );
 }
+/* ---------- the checker run: one timeline shared by the story slide and the walkthrough ---------- */
+export const FIXED = [0, 1, 3, 4, 5, 6];
+const SCAN_MS = 3000, FIX_MS = 2400, RECHECK_MS = 380, LEAD_MS = 600;
+const SCAN_END = LEAD_MS + 7 * SCAN_MS;
+const FIX_END = SCAN_END + FIXED.length * FIX_MS;
+const DONE_AT = FIX_END + 7 * RECHECK_MS + 500;
+export function useCheckerRun(run) {
+  const [e, setE] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    setE(0);
+    const id = setInterval(() => {
+      const x = Date.now() - start;
+      setE(x);
+      if (x > DONE_AT + 200) clearInterval(id);
+    }, 100);
+    return () => clearInterval(id);
+  }, [run]);
+  const phase = e < SCAN_END ? "scan" : e < FIX_END ? "fix" : e < DONE_AT ? "recheck" : "done";
+  const scanIdx = phase === "scan" ? Math.max(-1, Math.floor((e - LEAD_MS) / SCAN_MS)) : -1;
+  const found = (k) => e >= LEAD_MS + k * SCAN_MS + SCAN_MS * 0.5;
+  const fixPos = phase === "fix" ? Math.floor((e - SCAN_END) / FIX_MS) : -1;
+  const fixIdx = fixPos >= 0 ? FIXED[fixPos] : -1;
+  const fixedK = (k) => FIXED.includes(k) && e >= SCAN_END + (FIXED.indexOf(k) + 1) * FIX_MS;
+  const rechecked = (k) => e >= FIX_END + (k + 1) * RECHECK_MS;
+  const status = (k) => {
+    if (rechecked(k)) return FIXED.includes(k) ? "Fixed ✓" : "Pass ✓";
+    if (phase === "recheck") return "Re-checking…";
+    if (fixIdx === k) return "Fixing…";
+    if (fixedK(k)) return "Fixed";
+    if (found(k)) return FIXED.includes(k) ? "Problem found" : "Pass";
+    if (scanIdx === k) return "Checking…";
+    return "Waiting";
+  };
+  return { e, phase, scanIdx, found, fixIdx, fixedK, rechecked, status, adFixed: e >= FIX_END };
+}
+export const statusColor = (st) => (st.startsWith("Problem") ? COL.checker : st === "Waiting" ? COL.grey : st.endsWith("…") ? COL.insights : st === "Fixed" ? COL.creative : "#148a5b");
+
+/* What each fix looks like while it happens. */
+export function FixViz({ k }) {
+  const box = { position: "relative", overflow: "hidden", borderRadius: 14, background: "rgba(255,255,255,.92)", boxShadow: "inset 0 0 0 1px rgba(16,19,34,.08)", padding: 12, minHeight: 116 };
+  const ok = (t, d = 1.5) => <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: d }} style={{ fontWeight: 700, fontSize: 13, color: "#148a5b" }}>✓ {t}</motion.div>;
+  let inner = null;
+  if (k === 0) inner = (
+    <div className="mono" style={{ fontSize: 12, lineHeight: 1.8, display: "grid" }}>
+      <motion.span initial={{ opacity: 1 }} animate={{ opacity: 0.45, textDecoration: "line-through" }} transition={{ delay: 0.4, duration: 0.4 }} style={{ color: COL.checker }}>window.open("bombaybun.example/order")</motion.span>
+      <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 }} style={{ color: "#148a5b", fontWeight: 700 }}>window.open(clickTag)  // ad server click macro</motion.span>
+      {ok("Every click is now counted against the ad ID")}
+    </div>
+  );
+  if (k === 1) inner = (
+    <div style={{ display: "grid", gap: 6 }}>
+      <div style={{ fontSize: 18, fontWeight: 600 }}>
+        <motion.span initial={{ opacity: 1 }} animate={{ opacity: 0, width: 0 }} transition={{ delay: 0.6, duration: 0.5 }} style={{ display: "inline-block", overflow: "hidden", whiteSpace: "nowrap", color: COL.checker, textDecoration: "line-through", verticalAlign: "bottom" }}>Damn,&nbsp;</motion.span>
+        <motion.span initial={{ textTransform: "none" }}>{"match night?"}</motion.span>
+        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} style={{ color: "#148a5b", marginLeft: 10, fontSize: 13 }}>→ “Match night?”</motion.span>
+      </div>
+      <span className="cap">Rewritten from the brand’s approved alternatives</span>
+      {ok("Family-safe on every app")}
+    </div>
+  );
+  if (k === 3) inner = (
+    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center" }}>
+      <motion.div initial={{ filter: "hue-rotate(-40deg) saturate(1.5)" }} animate={{ filter: "hue-rotate(0deg) saturate(1)" }} transition={{ delay: 0.5, duration: 1.2 }}><BurgerThumb /></motion.div>
+      <div style={{ display: "grid", gap: 4 }}>
+        <span className="cap">Swapping in the brand’s original file, pixel for pixel</span>
+        {ok("Matches the original exactly", 1.8)}
+      </div>
+    </div>
+  );
+  if (k === 4) inner = (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <motion.div initial={{ padding: 3 }} animate={{ padding: 10 }} transition={{ delay: 0.5, duration: 0.9 }} style={{ border: `1.5px dashed ${COL.creative}`, borderRadius: 10 }}>
+          <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#2A1A12", color: "#F6E7D3", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700 }}>BB</span>
+        </motion.div>
+        <span className="cap">Clear space around the logo: <motion.b initial={{ opacity: 1 }}>6 px → 12 px</motion.b></span>
+      </div>
+      {ok("Meets the brand guidelines")}
+    </div>
+  );
+  if (k === 5) inner = (
+    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center" }}>
+      <div style={{ position: "relative", width: 120, height: 90, borderRadius: 10, background: "#f1f3f8", boxShadow: "inset 0 0 0 1px rgba(16,19,34,.08)" }}>
+        <div style={{ position: "absolute", right: 0, top: 0, width: 36, height: 26, borderRadius: "0 10px 0 8px", background: "repeating-linear-gradient(45deg, #ffd9d2, #ffd9d2 4px, #fff 4px, #fff 8px)" }} />
+        <div style={{ position: "absolute", left: 4, top: 4, width: 40, height: 22, borderRadius: 6, border: `1.5px dashed ${COL.creative}` }} />
+        <motion.span initial={{ left: 96 }} animate={{ left: 16 }} transition={{ delay: 0.5, duration: 1, ease }} style={{ position: "absolute", top: 9, width: 12, height: 12, borderRadius: "50%", background: COL.creative }} />
+      </div>
+      <div style={{ display: "grid", gap: 4 }}><span className="cap">Moving the logo into this placement’s logo zone</span>{ok("Reserved corner is clear", 1.7)}</div>
+    </div>
+  );
+  if (k === 6) inner = (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ fontSize: 13, padding: "6px 10px", borderRadius: 8, background: "#f7f8fb", overflow: "hidden", whiteSpace: "nowrap" }}>
+        <motion.span initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} transition={{ delay: 0.4, duration: 1.2, ease: "linear" }} style={{ display: "inline-block" }}>*₹199 combo. Taxes extra. T&amp;Cs apply.</motion.span>
+      </div>
+      <span className="cap">Wording taken from the brand’s legal library (v2). The agent never writes legal copy.</span>
+      {ok("Terms sit next to the price", 1.8)}
+    </div>
+  );
+  return (
+    <motion.div key={`fix-${k}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} style={box}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+        <b style={{ fontSize: 13.5 }}>Fixing: {CHECKS[k][0]}</b>
+        <span className="cap" style={{ fontSize: 12, color: COL.creative, fontWeight: 700, animation: "blink 1s infinite" }}>Fixing…</span>
+      </div>
+      {inner}
+    </motion.div>
+  );
+}
+
 function CheckerAgent() {
   const [run, setRun] = useState(0);
-  const [cur, setCur] = useState(-1);
-  const [found, setFound] = useState(0);
-  const [fixed, setFixed] = useState(false);
   const [sel, setSel] = useState(-1);
-  useEffect(() => {
-    setCur(-1); setFound(0); setFixed(false); setSel(-1);
-    const ids = [];
-    CHECKS.forEach((_, k) => {
-      ids.push(setTimeout(() => setCur(k), 600 + k * STEP_MS));
-      ids.push(setTimeout(() => setFound(k + 1), 600 + k * STEP_MS + STEP_MS * 0.5));
-    });
-    ids.push(setTimeout(() => { setFixed(true); setCur(-1); }, 600 + CHECKS.length * STEP_MS + 300));
-    return () => ids.forEach(clearTimeout);
-  }, [run]);
-  const show = sel >= 0 ? sel : cur;
+  const R = useCheckerRun(run);
+  useEffect(() => setSel(-1), [run]);
+  const show = sel >= 0 ? sel : R.phase === "scan" ? R.scanIdx : R.phase === "fix" ? R.fixIdx : -1;
   const c = CHECKS[show];
   return (
     <Frame color={COL.checker} icon="checker" eyebrow="Agent 2 · Checker agent"
-      title={<>The Checker agent <em>catches problems before anyone else does.</em></>}
-      sub="Seven checks, one after another. Each shows what it is looking for and what it found. Then everything is fixed and checked again."
-      side={["Runs the same seven checks on every ad.", "Fixes simple problems itself and re-checks.", "Never lets the brand’s product photo or logo be changed."]}
+      title={<>The Checker agent <em>finds problems, fixes them, and checks again.</em></>}
+      sub="Seven checks, one after another. It finds everything first, then fixes each problem, then re-runs all seven checks before anyone sees the ad."
+      side={["Runs the same seven checks on every ad.", "Fixes simple problems itself, one at a time, in plain view.", "Re-runs every check after fixing; never changes the brand’s product shot or logo."]}
       outcome="Fewer ads rejected by the publisher, and fewer sent back to the studio.">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 310px", gap: 18, height: "100%" }}>
         <div style={{ display: "grid", gap: 12, alignContent: "start", justifyItems: "center" }}>
-          <div style={{ width: "min(100%, 320px)", position: "relative" }}>
-            <motion.div animate={{ opacity: fixed ? 0 : 1 }} transition={{ duration: 0.6 }}>
-              <HotAd state="draft" showZone={show === 5 && !fixed} box={!fixed && c ? c[4] : null} color={COL.checker} />
+          <div style={{ width: "min(100%, 300px)", position: "relative" }}>
+            <motion.div animate={{ opacity: R.adFixed ? 0 : 1 }} transition={{ duration: 0.6 }}>
+              <HotAd state="draft" showZone={show === 5 && !R.adFixed} box={!R.adFixed && c ? c[4] : null} color={R.phase === "fix" ? COL.creative : COL.checker} />
             </motion.div>
-            <motion.div style={{ position: "absolute", inset: 0 }} initial={{ opacity: 0 }} animate={{ opacity: fixed ? 1 : 0 }} transition={{ duration: 0.6 }}>
-              <HotAd state="fixed" box={fixed && sel >= 0 ? c[5] : null} color="#148a5b" />
+            <motion.div style={{ position: "absolute", inset: 0 }} initial={{ opacity: 0 }} animate={{ opacity: R.adFixed ? 1 : 0 }} transition={{ duration: 0.6 }}>
+              <HotAd state="fixed" box={R.adFixed && sel >= 0 ? c[5] : null} color="#148a5b" />
             </motion.div>
           </div>
           <div style={{ width: "min(100%, 460px)" }}>
-            {!fixed && cur >= 0 && sel < 0 && <ScanViz k={cur} done={found > cur} />}
-            {fixed && sel < 0 && <Note color="#148a5b"><b>All seven checks done.</b> 6 problems fixed together, then every check ran again: all pass. Click a check to see what it found.</Note>}
-            {sel >= 0 && <Note color={fixed ? "#148a5b" : COL.checker}><b>{c[0]}:</b> {c[2]} {fixed && <span className="ok">{c[3]}</span>}</Note>}
+            {sel < 0 && R.phase === "scan" && R.scanIdx >= 0 && <ScanViz k={R.scanIdx} done={R.found(R.scanIdx)} />}
+            {sel < 0 && R.phase === "fix" && <FixViz k={R.fixIdx} />}
+            {sel < 0 && R.phase === "recheck" && <Note color={COL.insights}><b>Fixes applied.</b> Re-running all seven checks on the new version…</Note>}
+            {sel < 0 && R.phase === "done" && <Note color="#148a5b"><b>All clear.</b> Six problems fixed, all seven checks passed on the new version. Click a check to see what it found.</Note>}
+            {sel >= 0 && <Note color={R.fixedK(sel) || R.phase === "done" ? "#148a5b" : COL.checker}><b>{c[0]}:</b> {c[2]} {(R.fixedK(sel) || R.phase === "done") && <span className="ok">{c[3]}</span>}</Note>}
           </div>
         </div>
         <div style={{ display: "grid", gap: 7, alignContent: "start" }}>
-          {CHECKS.map(([t, , , , , , res], k) => {
-            const st = fixed ? (res === "pass" ? "Pass" : "Fixed") : found > k ? (res === "pass" ? "Pass" : "Problem found") : cur === k ? "Checking…" : "Waiting";
-            const col = st === "Problem found" ? COL.checker : st === "Waiting" ? COL.grey : st === "Checking…" ? COL.insights : "#148a5b";
+          <div style={{ display: "flex", gap: 6, marginBottom: 2 }}>
+            {[["scan", "1 Find"], ["fix", "2 Fix"], ["recheck", "3 Re-check"]].map(([p, l]) => {
+              const order = ["scan", "fix", "recheck", "done"];
+              const on = R.phase === p, past = order.indexOf(R.phase) > order.indexOf(p);
+              return <span key={p} className="pill" style={{ flex: 1, justifyContent: "center", background: on ? COL.checker : past ? "#e3f5ec" : undefined, color: on ? "#fff" : past ? "#148a5b" : undefined }}>{past ? "✓ " : ""}{l}</span>;
+            })}
+          </div>
+          {CHECKS.map(([t], k) => {
+            const st = R.status(k);
             return (
-              <button key={t} className={`opt ${show === k ? "on" : ""}`} style={{ "--c": COL.checker }} onClick={() => (found > k || fixed) && setSel(k)}>
+              <button key={t} className={`opt ${show === k ? "on" : ""}`} style={{ "--c": COL.checker, padding: "8px 10px" }} onClick={() => R.found(k) && setSel(k)}>
                 <span className="ic">{k + 1}</span>
                 <span style={{ flex: 1 }} className="lbl">{t}</span>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: col, whiteSpace: "nowrap", animation: st === "Checking…" ? "blink 1s infinite" : "none" }}>{st === "Fixed" || st === "Pass" ? "✓ " : ""}{st}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: statusColor(st), whiteSpace: "nowrap", animation: st.endsWith("…") ? "blink 1s infinite" : "none" }}>{st}</span>
               </button>
             );
           })}
