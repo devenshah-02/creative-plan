@@ -10,6 +10,7 @@ to people who don't work in advertising, so **anyone must be able to follow it w
 
 There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
 - **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
+- **Product shell UX (walkthrough):** no left rail. The top bar holds **global navigation** (Campaigns, Library, Reports, Settings). A campaign bar below it shows the campaign name, a **horizontal stepper** of the workflow (`WSTEPS`: Brief, Draft, Check, Edit, Approve, Versions, Traffic, Live, Learn), **% complete**, and **one primary action** per screen at the right end (it moves to the next step). Steps are clickable through the `WalkNav` context provided by App. Don’t add other CTAs that duplicate the primary action; decision buttons inside a screen (Approve, Request changes, alert fixes) are fine. Walkthrough slides use `<Frame compact>` for smaller headers.
 - **Product walkthrough** (`src/slides/walkthrough.jsx`): nine product screens inside `AppShell`, in the real order of work. Each eyebrow names the matching story agent. Screens 3, 7 and 8 are the **deep** ones.
   1. Brief: booking imported from the OMS (order BB-0412, line items) + the brand’s email → numbered campaign setup, languages, locked assets.
   2. Agents: draft three concepts, check and fix, score, hand-off.
