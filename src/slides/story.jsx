@@ -171,11 +171,22 @@ function Today() {
 function NorthStar() {
   const [camp, setCamp] = useState(60);
   const [hrs, setHrs] = useState(18);
+  const [rework, setRework] = useState(6);
   const [rate, setRate] = useState(1000);
-  const saved = camp * hrs;
-  const people = saved / 160;
-  const value = saved * rate;
-  const fmtL = (v) => (v >= 100000 ? `₹${(v / 100000).toFixed(1)} lakh` : `₹${Math.round(v).toLocaleString("en-IN")}`);
+  const [run, setRun] = useState(300000);
+  const BUILD = 5000000; // one-time build, illustrative
+  const ADS_PER_CAMPAIGN = 14;
+  const saved = camp * (hrs + rework);
+  const gross = saved * rate;
+  const net = gross - run;
+  const perAd = run / (camp * ADS_PER_CAMPAIGN);
+  const payback = net > 0 ? BUILD / net : null;
+  const fmtL = (v) => {
+    const a = Math.abs(v), sign = v < 0 ? "−" : "";
+    if (a >= 10000000) return `${sign}₹${(a / 10000000).toFixed(2)} crore`;
+    if (a >= 100000) return `${sign}₹${(a / 100000).toFixed(1)} lakh`;
+    return `${sign}₹${Math.round(a).toLocaleString("en-IN")}`;
+  };
   const pillars = [
     ["Save cost", COL.creative, "Studio and ops hours spent on resizing, rework, trafficking and email approvals come back to the team."],
     ["Grow revenue", COL.placement, "Campaigns go live sooner, the same studio handles more campaigns, and better results bring bigger renewals."],
@@ -192,7 +203,7 @@ function NorthStar() {
     <Frame full color={COL.people} icon="plan" eyebrow="What we optimise for"
       title={<>One north star: <em>campaigns live within a day, right the first time.</em></>}
       sub="Every agent and every screen exists to move this number. Below it: the value it creates, the inputs we manage, and what must never get worse.">
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 16, height: "100%" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 16, height: "100%" }}>
         <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
           <motion.div className="card flat" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}
             style={{ padding: "18px 20px", display: "grid", gridTemplateColumns: "1fr auto", gap: 16, alignItems: "center", background: "linear-gradient(120deg, rgba(108,92,231,.1), rgba(255,255,255,.9))" }}>
@@ -226,20 +237,22 @@ function NorthStar() {
             </div>
           </motion.div>
         </div>
-        <motion.div className="card flat pad" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.5, ease }} style={{ display: "grid", gap: 12, alignContent: "start" }}>
+        <motion.div className="card flat pad" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.5, ease }} style={{ display: "grid", gap: 8, alignContent: "start" }}>
           <div>
-            <div className="lbl" style={{ fontSize: 15.5 }}>What it’s worth</div>
-            <div className="cap" style={{ fontSize: 12.5 }}>Move the sliders. Defaults are illustrative; we’d set real ones in month 1.</div>
+            <div className="lbl" style={{ fontSize: 15.5 }}>Is it worth it?</div>
+            <div className="cap" style={{ fontSize: 12 }}>Net of what the platform costs to run. Defaults are illustrative; real ones set in month 1.</div>
           </div>
           {slider("Campaigns a month", camp, setCamp, 10, 200, 5, camp)}
           {slider("Hours saved per campaign", hrs, setHrs, 4, 40, 1, `${hrs} h`)}
+          {slider("Rework hours avoided per campaign", rework, setRework, 0, 20, 1, `${rework} h`)}
           {slider("Cost of a studio or ops hour", rate, setRate, 300, 3000, 100, `₹${rate.toLocaleString("en-IN")}`)}
-          <div style={{ display: "grid", gap: 8, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">Hours back each month</span><b className="num" style={{ fontSize: 22 }}>{saved.toLocaleString("en-IN")}</b></div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">Same as freeing up</span><b className="num" style={{ fontSize: 22 }}>{people.toFixed(1)} people</b></div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">Worth each month</span><b className="num" style={{ fontSize: 22, color: COL.people }}>{fmtL(value)}</b></div>
+          {slider("Platform running cost a month", run, setRun, 100000, 1000000, 50000, fmtL(run))}
+          <div style={{ display: "grid", gap: 6, borderTop: "1px solid var(--line)", paddingTop: 8 }}>
+            {[["Net saving a month", fmtL(net), COL.people], ["Net saving a year", fmtL(net * 12)], ["Cost per approved ad", fmtL(perAd)], ["Payback on a ₹50 lakh build", payback ? `${payback.toFixed(1)} months` : "not yet"]].map(([k, v, c]) => (
+              <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span className="cap">{k}</span><b className="num" style={{ fontSize: 18, color: c }}>{v}</b></div>
+            ))}
           </div>
-          <div className="cap" style={{ fontSize: 12 }}>This counts saved time only. Revenue from faster go-live and better results comes on top.</div>
+          <div className="cap" style={{ fontSize: 11.5 }}>{saved.toLocaleString("en-IN")} hours back a month · 14 ads per campaign · time only, revenue on top</div>
         </motion.div>
       </div>
     </Frame>
@@ -250,13 +263,13 @@ function NorthStar() {
 function Platform({ go, walk }) {
   const nodes = [
     ["brief", "Brief", "The brand’s request", null, COL.grey],
-    ["creative", "Creative agent", "Makes the first draft", 5, COL.creative],
-    ["checker", "Checker agent", "Catches and fixes problems", 6, COL.checker],
-    ["scoring", "Scoring agent", "Rates it before the brand sees it", 7, COL.scoring],
-    ["people", "Studio and brand", "Polish and approve", 8, COL.people],
-    ["placement", "Placement agent", "Fits every booked slot", 9, COL.placement],
+    ["creative", "Creative agent", "Makes the first draft", 6, COL.creative],
+    ["checker", "Checker agent", "Catches and fixes problems", 7, COL.checker],
+    ["scoring", "Scoring agent", "Rates it before the brand sees it", 8, COL.scoring],
+    ["people", "Studio and brand", "Polish and approve", 9, COL.people],
+    ["placement", "Placement agent", "Fits every booked slot", 10, COL.placement],
     ["live", "Live", "Ads go live", null, COL.grey],
-    ["insights", "Insights agent", "Learns what worked", 12, COL.insights],
+    ["insights", "Insights agent", "Learns what worked", 13, COL.insights],
   ];
   return (
     <Frame full color={COL.creative} icon="creative" eyebrow="The platform"
@@ -347,6 +360,75 @@ function CreativeAgent() {
           </div>
           <div className="cap" style={{ width: "min(100%, 420px)" }}>First drafts usually have a few problems. That’s what the next agent is for.</div>
         </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ================================================================ Proposed architecture (strategic view) */
+const LAYERS3 = [
+  ["Experience", "Where creative, operations and brand teams work.", ["Creative Studio", "Campaign Workspace", "Review & Approval", "Asset Library"]],
+  ["Workflow and agents", "Runs every task in order: state, retries and approvals.", null],
+  ["Shared platform services", "Reusable capabilities behind every workflow.", ["Brand & Rulebook", "Asset & Version Management", "Creative QA & Validation", "Identity & Permissions"]],
+  ["Integrations", "Proposed connections to the wider ad ecosystem.", ["Ad servers & DSPs", "Campaign & Order Systems", "Image, video and text models", "Performance Data Sources"]],
+  ["Data and measurement", "What the platform learns from over time.", ["Asset & Campaign Data", "Performance Warehouse", "Experiments & Insights"]],
+];
+const PHILOSOPHY = [
+  ["Build", "Own our differentiation", "Workflow orchestration, brand rules, creative QA, asset governance and performance learning.", "#14161f"],
+  ["Integrate", "Connect the ecosystem", "Ad servers, DSPs, campaign systems and performance data sources.", "#2f6fde"],
+  ["Buy", "Use outside innovation", "Foundation language models and image, video and embedding models, kept swappable.", "#8b91a3"],
+];
+function Architecture() {
+  return (
+    <Frame full color={COL.ink} icon="plan" eyebrow="Proposed production design"
+      title={<>Own the workflow and the data. <em>Buy the models. Ship the smallest useful first release.</em></>}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 270px", gap: 16, height: "100%" }}>
+        <div style={{ display: "grid", gap: 9, alignContent: "start" }}>
+          {LAYERS3.map(([layer, desc, boxes], i) => (
+            <motion.div key={layer} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.08, duration: 0.45, ease }}
+              style={{ display: "grid", gridTemplateColumns: "170px 1fr", gap: 12, alignItems: "stretch" }}>
+              <div style={{ display: "grid", alignContent: "center", gap: 2 }}>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>{i + 1}. {layer}</span>
+                <span style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.35 }}>{desc}</span>
+              </div>
+              {boxes ? (
+                <div className="archrow" style={{ display: "flex", gap: 8 }}>
+                  {boxes.map((b) => (
+                    <div key={b} style={{ flex: 1, minWidth: 0, padding: "11px 12px", borderRadius: 12, background: "#fff", border: "1px solid rgba(16,19,34,.1)", fontSize: 13.5, fontWeight: 600, display: "flex", alignItems: "center" }}>{b}</div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ padding: "10px 12px", borderRadius: 14, background: "linear-gradient(120deg, rgba(108,92,231,.08), rgba(255,255,255,.95))", border: "1.5px solid rgba(108,92,231,.35)", display: "grid", gap: 8 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>Workflow engine and agent orchestrator</span>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {[["Creative", COL.creative], ["Checker", COL.checker], ["Scoring", COL.scoring], ["Placement", COL.placement], ["Insights", COL.insights]].map(([n, c]) => (
+                      <span key={n} className="pill" style={{ fontSize: 12.5, background: `color-mix(in srgb, ${c} 12%, white)`, color: c }}>{n} agent</span>
+                    ))}
+                    <span className="pill" style={{ fontSize: 12.5, background: "#efedff", color: "#4a3fc4" }}>◆ Human approval gates</span>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          ))}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} style={{ display: "grid", gridTemplateColumns: "170px 1fr", gap: 12, alignItems: "center" }}>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>Across every layer</span>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{["Security", "Governance", "Monitoring", "Audit trail"].map((x) => <span key={x} className="pill" style={{ fontSize: 12.5 }}>{x}</span>)}</div>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="card flat" style={{ padding: "11px 14px", borderLeft: `4px solid ${COL.people}`, fontSize: 15 }}>
+            Start with internal creative productivity and governance; expand into campaign intelligence and external self-service once the core workflow is proven.
+          </motion.div>
+        </div>
+        <motion.div className="card flat pad" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.5, ease }} style={{ display: "grid", gap: 14, alignContent: "start" }}>
+          <div className="lbl" style={{ fontSize: 15.5 }}>Our build philosophy</div>
+          {PHILOSOPHY.map(([k, h, t, c]) => (
+            <div key={k} style={{ display: "grid", gap: 3, paddingLeft: 10, borderLeft: `3px solid ${c}` }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: c }}>{k}</span>
+              <span style={{ fontSize: 15, fontWeight: 700 }}>{h}</span>
+              <span style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.4 }}>{t}</span>
+            </div>
+          ))}
+          <span style={{ fontSize: 12.5, color: "var(--muted)", borderTop: "1px solid var(--line)", paddingTop: 10, lineHeight: 1.4 }}>What we build compounds over time: workflow knowledge, governed assets and performance data.</span>
+        </motion.div>
       </div>
     </Frame>
   );
@@ -1103,13 +1185,13 @@ function DCO() {
         </div>
         <div style={{ display: "grid", gap: 10, alignContent: "start", justifyItems: "center" }}>
           <AnimatePresence mode="wait">
-            <motion.div key={k} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ width: "min(100%, 250px)" }}>
+            <motion.div key={k} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} style={{ width: "min(100%, 215px)" }}>
               <Ad size="mrec" state="final" copy={v.copy} />
             </motion.div>
           </AnimatePresence>
           <div className="card flat" style={{ padding: "6px 14px", width: "min(100%, 400px)" }}>
             {v.slots.map(([slot, val, why], j) => (
-              <motion.div key={k + slot} className="row" initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + j * 0.1 }} style={{ fontSize: 13, padding: "4px 0" }}>
+              <motion.div key={k + slot} className="row" initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + j * 0.1 }} style={{ fontSize: 12.5, padding: "3px 0" }}>
                 <span className="cap" style={{ width: 78, fontWeight: 600 }}>{slot}</span>
                 <span style={{ flex: 1 }}>{val}</span>
                 <span className="pill" style={{ fontSize: 11.5 }}>{why}</span>
@@ -1119,10 +1201,9 @@ function DCO() {
         </div>
         <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
           <div className="card flat pad">
-            <div className="lbl" style={{ marginBottom: 4 }}>The parts library</div>
-            <div className="cap" style={{ fontSize: 12.5, marginBottom: 8 }}>All approved once, by the studio and the brand</div>
+            <div className="lbl" style={{ marginBottom: 6 }}>Parts library <span className="cap" style={{ fontWeight: 400 }}>· each approved once</span></div>
             {[["Headlines", 4], ["Kickers", 5], ["Backgrounds", 3], ["Offers (from the menu feed)", 12], ["CTAs", 3], ["Languages", 2]].map(([a, b]) => (
-              <div key={a} className="row" style={{ fontSize: 13, padding: "5px 0" }}><span>{a}</span><b>{b}</b></div>
+              <div key={a} className="row" style={{ fontSize: 12.5, padding: "3px 0" }}><span>{a}</span><b>{b}</b></div>
             ))}
           </div>
           <div className="card flat pad">
@@ -1146,7 +1227,7 @@ function DCO() {
 
 /* ================================================================ Insights agent */
 export const CAPTURE = {
-  performance: [["Impressions", "4.2 lakh", "how often the ads were shown"], ["Click-through rate", "1.2%", "share of views that were tapped"], ["Orders", "3,180", "orders traced back to an ad"], ["Cost per order", "₹62", "spend divided by orders"], ["Return on ad spend", "3.4×", "order value for every rupee spent"], ["Frequency", "2.6", "average times one person saw it"]],
+  performance: [["Impressions", "42 lakh", "how often the ads were shown"], ["Click-through rate", "1.2%", "share of views that were tapped"], ["Conversion rate", "6.3%", "share of clicks that became orders"], ["Orders", "3,180", "orders traced back to an ad"], ["Cost per order", "₹62", "spend divided by orders"], ["Return on ad spend", "3.4×", "order value for every rupee spent"]],
   branding: [["Reach", "2.1 lakh", "different people who saw it"], ["Viewability", "72%", "ads actually on screen long enough"], ["Video completion", "68%", "people who watched to the end"], ["Interaction rate", "9.4%", "people who scratched, swiped or tapped"], ["Time spent", "6.2 s", "average time with the ad"], ["Ad recall", "+11 pts", "from a short survey vs people who saw no ad"]],
 };
 const INS_TABS = ["What we capture", "What worked", "What we do next"];
@@ -1208,10 +1289,11 @@ function InsightsAgent() {
                       <motion.path d="M0 18 L31 15 L62 14 L93 16 L124 20 L155 34 L186 44 L220 52" fill="none" stroke={COL.insights} strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
                       <line x1="155" y1="0" x2="155" y2="70" stroke={COL.checker} strokeDasharray="3 3" />
                     </svg>
-                    <div className="cap" style={{ fontSize: 12.5 }}>Click-through rate fell after day 6, once people had seen the ad 4+ times. Time to refresh.</div>
+                    <div className="cap" style={{ fontSize: 12.5 }}>Click-through fell after day 6, once frequency passed 4 views per person. Time to refresh.</div>
                   </div>
-                  <div className="card flat pad" style={{ borderLeft: `4px solid ${COL.insights}`, fontSize: 14 }}>
-                    One caution: the winning version also had the price badge, so the next test changes only the headline.
+                  <div className="card flat pad" style={{ borderLeft: `4px solid ${COL.insights}`, display: "grid", gap: 5 }}>
+                    <div className="lbl">How we test</div>
+                    {["10% of the audience sees no ad: that’s how extra orders are measured", "One change at a time: the winner also had the badge, so next we test only the headline", "A winner is called only after enough views and a clear gap"].map((x) => <span key={x} style={{ fontSize: 13 }}>• {x}</span>)}
                   </div>
                 </div>
               </div>
@@ -1236,34 +1318,39 @@ function InsightsAgent() {
 /* ================================================================ 9. Plan */
 function Plan() {
   const phases = [
-    ["First 3 months", "Check and place", COL.checker, ["Checker and Placement agents on what the studio already makes", "Every ad gets an ID and goes to the ad server automatically"]],
-    ["3 to 6 months", "Create and approve", COL.creative, ["Creative agent, using past results", "Shared space for studio, ops and brand approvals"]],
-    ["6 to 12 months", "Learn and open up", COL.insights, ["Insights agent and personalised versions", "Pilot with three brands using it themselves"]],
+    ["First 3 months", "Check and place", COL.checker,
+      ["Checker and Placement agents on ads the studio already makes", "Every ad gets an ID and is trafficked automatically"],
+      ["First-time pass rate up to 90%", "Brief to live: 4 days → 2", "Trafficking hours per campaign halved"],
+      "OMS and ad-server API access; rulebooks from the brand and ad ops"],
+    ["3 to 6 months", "Create and approve", COL.creative,
+      ["Creative and Scoring agents, using past results", "Shared workspace for studio, ops and brand"],
+      ["Half of campaigns live within a day", "Brand sign-off in one round", "Studio edits on drafts going down"],
+      "Phase 1 IDs and rulebooks; model choice and cost limits; two pilot brands"],
+    ["6 to 12 months", "Learn and open up", COL.insights,
+      ["Insights agent, experiments and DCO", "Self-serve pilot with three brands"],
+      ["North star at 70%", "Lift vs a no-ad group on every campaign", "Three brands using it every week"],
+      "Six months of results by element; consent for audience signals; brand permissions"],
   ];
-  const metrics = [["Adoption", "share of campaigns on the platform"], ["Speed", "brief to live"], ["Quality", "first-time approvals"], ["Results", "extra orders vs no ad"], ["Cost", "cost per approved ad"]];
   return (
     <Frame color={COL.placement} icon="plan" eyebrow="The plan"
       title={<>Start where the hours are. <em>Open it to brands once it works.</em></>}
-      sub="Each phase earns the next one. Five numbers go to leadership every month."
+      sub="Each phase earns the next one, with its own numbers and what it depends on. The north star goes to leadership every month."
       sideTitle="My first 30 days"
-      side={["Sit with the studio, ops and account teams.", "Measure where the time really goes.", "Agree the first number we want to move."]}
+      side={["Sit with the studio, ops and account teams.", "Measure where the time really goes; set the baseline.", "Agree the north star target with leadership."]}
       outcomeLabel="In one line" outcome="A platform the studio relies on first, and brands can use themselves later.">
-      <div style={{ display: "grid", gap: 16, height: "100%", alignContent: "center" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
-          {phases.map(([when, name, c, items], j) => (
-            <motion.div key={name} className="card flat pad" style={{ borderTop: `4px solid ${c}` }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + j * 0.15, duration: 0.5, ease }}>
-              <div className="cap">{when}</div>
-              <div className="num" style={{ fontSize: 20, margin: "2px 0 10px" }}>{name}</div>
-              <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8, fontSize: 14.5, color: "var(--muted)" }}>{items.map((x) => <li key={x}>{x}</li>)}</ul>
-            </motion.div>
-          ))}
-        </div>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
-          <div className="lbl" style={{ marginBottom: 8 }}>How we’ll know it works: the north star, plus these inputs</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 8 }}>
-            {metrics.map(([a, b]) => <div key={a} className="card flat" style={{ padding: "10px 12px" }}><div className="lbl">{a}</div><div className="cap" style={{ fontSize: 12.5 }}>{b}</div></div>)}
-          </div>
-        </motion.div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, height: "100%", alignContent: "center" }}>
+        {phases.map(([when, name, c, items, metrics, dep], j) => (
+          <motion.div key={name} className="card flat pad" style={{ borderTop: `4px solid ${c}`, display: "grid", gap: 10, alignContent: "start" }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + j * 0.15, duration: 0.5, ease }}>
+            <div><div className="cap">{when}</div><div className="num" style={{ fontSize: 20 }}>{name}</div></div>
+            <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14, color: "var(--muted)" }}>{items.map((x) => <li key={x}>{x}</li>)}</ul>
+            <div style={{ display: "grid", gap: 5, padding: "8px 10px", borderRadius: 10, background: `color-mix(in srgb, ${c} 8%, white)` }}>
+              <span className="cap" style={{ fontWeight: 700, color: c }}>Success looks like</span>
+              {metrics.map((m) => <span key={m} style={{ fontSize: 13.5 }}>✓ {m}</span>)}
+            </div>
+            <div style={{ fontSize: 13 }}><span className="cap" style={{ fontWeight: 700 }}>Depends on: </span>{dep}</div>
+          </motion.div>
+        ))}
+        <span className="cap" style={{ gridColumn: "1 / -1", fontSize: 12 }}>Targets are illustrative; baselines are set in month 1.</span>
       </div>
     </Frame>
   );
@@ -1284,6 +1371,8 @@ function Backup({ title, sub, cols }) {
     </Frame>
   );
 }
+const CtoQuestions = () => <Backup title="The questions a CTO will ask, answered up front." sub="Quality, cost, data and what happens when things fail."
+  cols={[["Quality", COL.creative, ["A fixed test set of past briefs is re-run on every model change", "Track the studio’s edit rate and first-time approvals", "Drafts reach the brand only after checks and the studio"]], ["Cost and speed", COL.placement, ["Cost per approved ad reported monthly, with a budget cap per brand", "Quick drafts; full-quality renders only for the chosen version", "Nothing is generated while serving: DCO only picks approved parts"]], ["Data and privacy", COL.people, ["Each brand’s assets in its own workspace", "Audience signals used only with consent; India’s DPDP Act and GDPR for EU markets", "Security run to SOC 2 and ISO 27001 practice, which I helped Voiro achieve"]], ["When things fail", COL.checker, ["A model is down: jobs wait in the queue; nothing goes out unchecked", "An ad-server call fails: safe retries with no duplicate uploads, and ops is alerted", "A platform rejects an ad: reason captured, fixed, resubmitted, and a rule added to the Checker"]]]} />;
 const Workflows = () => <Backup title="Branding and performance ads need different workflows." sub="Same agents, different settings for each."
   cols={[["Branding", COL.people, ["Few, rich ads: rich media, video, hero images", "People review every ad", "Measured on interaction and brand lift", "Example: the match-night scratch card"]], ["Performance", COL.placement, ["Many versions: banners, product ads, text copy", "Rules check every version; people check a sample", "Measured on clicks, orders and return on spend", "Example: ₹199 combo across 40 menu items"]], ["What changes", COL.creative, ["How deep the review goes", "How many versions are allowed", "What is approved automatically", "Which numbers we report"]]]} />;
 const Personalise = () => <Backup title="Thousands of versions, without thousands of approvals." sub="Approve the template and the rules once; check every version automatically."
@@ -1299,8 +1388,9 @@ const First90 = () => <Backup title="My first 90 days, and the team I’d run." 
 export const SLIDES = [
   { id: "intro", label: "Intro", C: Intro, notes: ["One line: a creative platform that turns a brand’s brief into ready-to-run ads.", "I’ll follow one fictional campaign end to end: Bombay Bun Co.’s ₹199 match-night combo, running in Affinity’s apps and on other platforms."] },
   { id: "today", label: "Today", C: Today, notes: ["A media brief says what to say, to whom, and where the ads run.", "The point: most of the time goes into waiting, resizing, rework and email approvals. The split is illustrative; I’d measure it first."] },
-  { id: "northstar", label: "North star", C: NorthStar, notes: ["This is the slide that frames everything as product, not features: one north star, the value behind it, the inputs we manage, and guardrails.", "North star: share of campaigns live within one working day of the brief, with no ad rejected. It only moves if every step works, which is why it’s a good north star.", "Value: save cost (hours back), grow revenue (live sooner, more campaigns per studio, better renewals), reduce risk, open a new business (self-serve). The calculator counts time only; revenue is upside.", "I’d set the baseline in month 1 with the studio and agree the target with leadership."] },
+  { id: "northstar", label: "North star", C: NorthStar, notes: ["This slide frames everything around outcomes: one north star, the value behind it, the inputs we manage, and guardrails.", "North star: share of campaigns live within one working day of the brief, with no ad rejected. It only moves if every step works, which is why it’s a good north star.", "Value: save cost (hours back), grow revenue (live sooner, more campaigns per studio, better renewals), reduce risk, open a new business (self-serve). The calculator counts time only; revenue is upside.", "I’d set the baseline in month 1 with the studio and agree the target with leadership."] },
   { id: "platform", label: "Platform", C: Platform, notes: ["An agent is software that does one job on its own. Five agents here; people keep the decisions that need judgment.", "Click any agent to open it."] },
+  { id: "architecture", label: "Architecture", C: Architecture, notes: ["Aim for 30–45 seconds. Read the headline, point at the five layers top to bottom, then the three decisions on the right.", "Build what differentiates us: workflow orchestration, brand rules, creative QA, asset governance and performance learning. It compounds through accumulated workflow knowledge, governed assets and performance data.", "Integrate with the ecosystem: ad servers, DSPs, campaign systems and performance data. This is a proposed integration strategy; I’d confirm Affinity’s current stack in week one.", "Buy the models and keep them swappable; they improve every few months.", "Close with the sequence: internal productivity and governance first, then campaign intelligence and self-serve once the workflow is proven."] },
   { id: "type", label: "Type", C: TypeSlide, notes: ["The first thing the Creative agent does: decide if the brief is about sales now (performance) or about the brand (branding).", "That choice sets the formats, how many versions, how deep the review goes and which numbers we report. If the signals are close, a person decides."] },
   { id: "creative", label: "Creative", C: CreativeAgent, notes: ["Generating an ad is easy now. Our advantage is our own data on what worked on our formats.", "The draft has problems on purpose. The next agent catches them."] },
   { id: "checker", label: "Checker", C: CheckerAgent, notes: ["Seven checks, cheapest first. Simple fixes are automatic; judgment calls go to a person; copied ads are rejected.", "Locked assets: the brand’s product photo and logo can be placed and resized, never altered. The check compares them with the originals.", "Legal wording comes from the brand’s approved library. The agent never writes legal copy."] },
@@ -1311,6 +1401,7 @@ export const SLIDES = [
   { id: "dco", label: "DCO", C: DCO, notes: ["DCO builds the ad at serve time from approved parts. Generation happens earlier, before approval; DCO never writes new copy or images.", "Three ways to choose parts: fixed rules (time, live match), audience rules (lapsed customers), and optimisation (shift traffic to the winning headline, keep some for testing).", "Depth points: offers come from the menu feed, so a sold-out item stops serving; every part is checked once and every combination is checked for fit; each combination gets its own ID so we can report by element; cap combinations so each gets enough views to learn from; watch frequency for fatigue."] },
   { id: "insights", label: "Insights", C: InsightsAgent, notes: ["Performance campaigns: impressions, CTR, orders, cost per order, return on ad spend, frequency. Branding: reach, viewability, video completion, interaction rate, time spent, ad recall from a survey.", "Every result carries the ad ID. For video there’s an industry standard ID; for display the ID lives in the ad’s own tracking links, and re-uploaded files are matched.", "Caveat: the winner also had the price badge, so the next test changes only the headline."] },
   { id: "plan", label: "Plan", C: Plan, notes: ["Phase 1 earns trust on work the studio already does.", "Close on the first 30 days: sit with the teams and pick the first number together."] },
+  { id: "cto-questions", label: "CTO questions", C: CtoQuestions, backup: true, notes: ["Use when he digs into quality, cost, data or failure modes."] },
   { id: "personalise", label: "Versions", C: Personalise, backup: true, notes: ["If asked about scale and personalisation."] },
   { id: "cost", label: "Cost", C: Cost, backup: true, notes: ["If asked what it costs to make each ad."] },
   { id: "self-serve", label: "Self-serve", C: SelfServe, backup: true, notes: ["If asked about the external product. Tie to the Brand Center story."] },

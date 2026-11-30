@@ -258,7 +258,7 @@ function WAgents() {
       sub="As soon as the brief is confirmed, the Creative agent drafts concepts, the Checker agent tests them and the Scoring agent rates them. The studio sees every step."
       sideTitle="What you’re seeing"
       side={["Each agent’s steps, ticking off as they finish.", "Concepts appearing, then the chosen draft being fixed in place.", "Both scores and one clear suggestion, before anyone opens the studio."]}
-      outcome="The studio starts from a checked, scored draft instead of a blank artboard.">
+      outcome="The studio starts from a draft that is already checked and scored.">
       <AppShell active={1} crumb="Agents">
         <div style={{ display: "grid", gridTemplateColumns: "220px 1fr 210px", gap: 10, padding: 12, height: "100%" }}>
           <div style={{ display: "grid", gap: 8, alignContent: "start" }}>
@@ -819,7 +819,7 @@ function WTrafficking() {
   return (
     <Frame compact color={COL.placement} icon="placement" eyebrow="Walkthrough 7 · Trafficking · Placement agent"
       title={<>From approved versions to <em>live line items</em>, step by step.</>}
-      sub="Line items already exist from the booking. Each version is matched to one, uploaded, reviewed by that platform, attached with a rotation rule, then goes live. Click a row to follow it."
+      sub="Line items already exist from the booking. Each version is matched to one, uploaded, reviewed by that platform, attached with a rotation rule, then goes live. Assumes Affinity’s apps are served from its own ad server. Click a row to follow it."
       sideTitle="What you’re seeing"
       side={["Line items come from the booking (OMS); only missing ones are created, with ad ops’ approval.", "Every platform reviews ads itself. Rejections come back with a reason and are fixed and resubmitted.", "Our ad ID is mapped to each platform’s own ID, so reporting joins up later."]}
       outcome="Trafficking is a tracked job with clear states, so nothing is lost between systems.">
@@ -872,10 +872,10 @@ function WTrafficking() {
 
 /* ================================================================ W8. Delivery monitoring (deep) */
 const PACE0 = {
-  "LI-01": { goal: "3 lakh views", done: 62, pace: "On pace", tone: "green", share: [52, 26, 22] },
-  "LI-02": { goal: "4 lakh views", done: 58, pace: "On pace", tone: "green", share: [100] },
-  "LI-03": { goal: "1 lakh views", done: 41, pace: "Behind", tone: "amber", share: [50, 50] },
-  "LI-04": { goal: "2 lakh views", done: 70, pace: "Ahead", tone: "blue", share: [100] },
+  "LI-01": { goal: "12 lakh views", done: 62, pace: "On pace", tone: "green", share: [52, 26, 22] },
+  "LI-02": { goal: "16 lakh views", done: 58, pace: "On pace", tone: "green", share: [100] },
+  "LI-03": { goal: "4 lakh views", done: 41, pace: "Behind", tone: "amber", share: [50, 50] },
+  "LI-04": { goal: "8 lakh views", done: 70, pace: "Ahead", tone: "blue", share: [100] },
 };
 function WDelivery() {
   const [sel, setSel] = useState(0);
@@ -994,7 +994,7 @@ function WReports() {
               <button className={type === "performance" ? "on" : ""} onClick={() => setType("performance")}>Performance</button>
               <button className={type === "branding" ? "on" : ""} onClick={() => setType("branding")}>Branding</button>
             </div>
-            <span style={{ marginLeft: "auto", fontSize: 12, color: UI.faint }}>Last 7 days · all platforms</span>
+            <span style={{ marginLeft: "auto", fontSize: 12, color: UI.faint }}>Campaign to date · all platforms</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8 }}>
             {CAPTURE[type].map(([a, b]) => (
@@ -1042,7 +1042,7 @@ export const WALK = [
   { id: "w-agents", label: "2 · Agents", C: WAgents, notes: ["The agents run in order: draft three concepts, check and fix the chosen one, score it."] },
   { id: "w-checks", label: "3 · Checks", C: WChecks, notes: ["Deep screen. Find, fix, re-check, with the rulebook behind every check: source, owner, version, what it may fix.", "Overrides need a reason and the rule owner’s OK; everything is in the audit log.", "If asked ‘who maintains the rules?’: brand guidelines by the brand manager, placement specs by ad ops, word lists by trust and safety, legal by legal."] },
   { id: "w-studio", label: "4 · Studio", C: WStudio, notes: ["Edit by describing a change; checks re-run; then comments with @mentions. The ops comment explains why the strip needs the brand’s OK."] },
-  { id: "w-review", label: "5 · Review", C: WReview, notes: ["Compare versions, approval chain, comments. The brand approves the master and the exceptions, not every version."] },
+  { id: "w-review", label: "5 · Review", C: WReview, notes: ["Compare versions, approval chain, comments. The brand approves the master and any exceptions; the other versions inherit that approval."] },
   { id: "w-versions", label: "6 · Versions", C: WVersions, notes: ["Every version for every placement and language, checked against its platform spec and exported in that platform’s format. Nothing is sent yet."] },
   { id: "w-traffic", label: "7 · Trafficking", C: WTrafficking, notes: ["Deep screen. Line items come from the booking; versions are matched, uploaded, reviewed by each platform, attached with a rotation rule, then go live.", "Watch the Instagram row: Meta rejects it (landing page didn’t load), the link is fixed, it is resubmitted and approved. On Meta, any change to a creative triggers a fresh review.", "Every version keeps our ID mapped to the platform’s own ID, which is what makes reporting join up."] },
   { id: "w-delivery", label: "8 · Delivery", C: WDelivery, notes: ["Deep screen. Pacing per line item, creative share, alerts with one-click fixes (make Concept B the lead; add Pune), pause and resume, all pushed to the ad server and logged."] },
