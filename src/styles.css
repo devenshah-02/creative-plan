@@ -180,3 +180,6 @@ input[type="range"] { accent-color: #6c5ce7; width: 100%; }
 .wstepper::-webkit-scrollbar { display: none; }
 .mobile .appshell .campaignbar { flex-wrap: wrap; }
 .mobile .appshell .wstepper { order: 3; flex-basis: 100%; overflow-x: auto !important; }
+
+.mobile .archrow { flex-wrap: wrap; }
+.mobile .archrow > * { flex: 1 1 45% !important; }

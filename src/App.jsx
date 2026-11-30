@@ -75,6 +75,11 @@ export default function App() {
     document.body.style.overflow = mobile ? "auto" : "hidden";
   }, [mobile]);
 
+  // keep the current step visible in the step bar
+  useEffect(() => {
+    document.querySelector(".steps .step.on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [pos]);
+
   const S = list[pos.i];
   const Current = S.C;
   const mainList = pos.mode === "story" ? SLIDES.slice(0, MAIN) : WALK;
