@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SLIDES } from "./slides/story.jsx";
-import { WALK } from "./slides/walkthrough.jsx";
+import { WALK, WalkNav } from "./slides/walkthrough.jsx";
 import { ease } from "./components/ui.jsx";
 
 /* Two tracks: the story (with backup slides) and the product walkthrough. */
@@ -102,7 +102,7 @@ export default function App() {
               <AnimatePresence mode="wait">
                 <motion.div key={`${pos.mode}-${S.id}-${replay}`} style={{ width: "100%", height: mobile ? "auto" : "100%", display: "flex", justifyContent: "center" }}
                   initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(6px)" }} transition={{ duration: 0.4, ease }}>
-                  <Current go={(n) => go(n, "story")} walk={() => go(0, "walk")} />
+                  <WalkNav.Provider value={(n) => go(n, "walk")}><Current go={(n) => go(n, "story")} walk={() => go(0, "walk")} /></WalkNav.Provider>
                 </motion.div>
               </AnimatePresence>
             </main>
