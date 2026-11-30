@@ -47,13 +47,13 @@ export function Icon({ name }) {
 }
 
 /** Slide frame: eyebrow + title + subtitle on top, visual card + side panel below. */
-export function Frame({ color, icon, eyebrow, title, sub, side, sideTitle = "What it does", outcome, outcomeLabel = "Outcome", full, children }) {
+export function Frame({ color, icon, eyebrow, title, sub, side, sideTitle = "What it does", outcome, outcomeLabel = "Outcome", full, compact, children }) {
   return (
     <div className="frame" style={{ "--c": color }}>
       <motion.div className="fhead" variants={stagger(0.08, 0.02)} initial="hidden" animate="show">
         <motion.span variants={rise} className="eyebrow">{icon && <Icon name={icon} />}{eyebrow}</motion.span>
-        <motion.h1 variants={rise} className="title">{title}</motion.h1>
-        {sub && <motion.p variants={rise} className="sub">{sub}</motion.p>}
+        <motion.h1 variants={rise} className="title" style={compact ? { fontSize: "clamp(24px, 2.3vw, 32px)" } : undefined}>{title}</motion.h1>
+        {sub && <motion.p variants={rise} className="sub" style={compact ? { fontSize: 15.5 } : undefined}>{sub}</motion.p>}
       </motion.div>
       <div className={`fbody ${full ? "full" : ""}`}>
         <motion.div className="card stagecard" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease, delay: 0.12 }}>
