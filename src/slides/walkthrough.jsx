@@ -8,7 +8,6 @@ import { COL, CAPTURE, LINE_ITEMS, HI_A, CHECKS, FIXED, useCheckerRun, statusCol
 const UI = {
   surface: "#ffffff", canvas: "#f4f5f8", line: "#e7e9ef", text: "#14161f", sub: "#5d6377", faint: "#9298aa", accent: "#4f46e5",
 };
-const RAIL = [["brief", "Brief"], ["creative", "Agents"], ["checker", "Checks"], ["studio", "Studio"], ["people", "Review"], ["plan", "Versions"], ["placement", "Traffic"], ["live", "Delivery"], ["insights", "Reports"]];
 
 function Lock({ small }) {
   return (
@@ -20,32 +19,75 @@ function Avatar({ ini, c, size = 24, ring = true }) {
 }
 const TEAM = [["AR", COL.creative], ["MK", COL.placement], ["SV", COL.insights], ["PD", COL.people]];
 
-function AppShell({ active, crumb, children }) {
+/* Lets product screens move between walkthrough steps (provided by App). */
+export const WalkNav = React.createContext(() => {});
+
+/* The campaign workflow, shown as a horizontal stepper. [step name, primary action] */
+const WSTEPS = [
+  ["Brief", "Confirm setup"],
+  ["Draft", "Pick concept A"],
+  ["Check", "Accept fixes"],
+  ["Edit", "Send for approval"],
+  ["Approve", "Make versions"],
+  ["Versions", "Start trafficking"],
+  ["Traffic", "Watch delivery"],
+  ["Live", "See results"],
+  ["Learn", "Add to next brief"],
+];
+const GLOBAL_NAV = ["Campaigns", "Library", "Reports", "Settings"];
+
+function Stepper({ active, nav }) {
+  return (
+    <div className="wstepper" style={{ display: "flex", alignItems: "flex-start", flex: 1, minWidth: 0, overflowX: "auto", scrollbarWidth: "none" }}>
+      {WSTEPS.map(([name], j) => {
+        const done = j < active, cur = j === active;
+        return (
+          <React.Fragment key={name}>
+            <button onClick={() => nav(j)} title={`Go to ${name}`} style={{ border: 0, background: "none", padding: 0, cursor: "pointer", display: "grid", justifyItems: "center", gap: 3, flex: "none", minWidth: 42 }}>
+              <span style={{ width: 20, height: 20, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 10.5, fontWeight: 700,
+                background: done ? "#14804f" : cur ? UI.text : "#fff", color: done || cur ? "#fff" : UI.faint,
+                boxShadow: done || cur ? "none" : `inset 0 0 0 1.5px ${UI.line}`, outline: cur ? `3px solid ${UI.text}22` : "none" }}>{done ? "✓" : j + 1}</span>
+              <span style={{ fontSize: 10.5, fontWeight: cur ? 700 : 600, color: cur ? UI.text : done ? UI.sub : UI.faint, whiteSpace: "nowrap" }}>{name}</span>
+            </button>
+            {j < WSTEPS.length - 1 && <span style={{ flex: 1, minWidth: 4, height: 2, marginTop: 9, borderRadius: 1, background: j < active ? "#14804f" : UI.line }} />}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+function AppShell({ active, children }) {
+  const nav = React.useContext(WalkNav);
+  const pct = Math.round((active / (WSTEPS.length - 1)) * 100);
+  const [, action] = WSTEPS[active];
+  const last = active === WSTEPS.length - 1;
   return (
     <div className="appwrap" style={{ height: "100%" }}>
-        <div className="appshell" style={{ height: "100%", display: "grid", gridTemplateRows: "44px 1fr", borderRadius: 16, overflow: "hidden", background: UI.surface, boxShadow: `0 0 0 1px ${UI.line}, 0 20px 50px rgba(30,35,70,.12)`, fontSize: 13, color: UI.text }}>
-      <div className="appbar2" style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 14px", borderBottom: `1px solid ${UI.line}` }}>
-        <span style={{ width: 22, height: 22, borderRadius: 7, background: "conic-gradient(from 200deg,#0e9f8e,#2f6fde,#6c5ce7,#d6418f,#e0533d,#e08a10,#0e9f8e)" }} />
-        <b style={{ fontSize: 13.5 }}>Affinity Creative</b>
-        <span style={{ color: UI.faint }}>/</span><span style={{ color: UI.sub }}>Bombay Bun Co.</span>
-        <span style={{ color: UI.faint }}>/</span><span style={{ color: UI.sub }}>Match-night combo</span>
-        <span style={{ color: UI.faint }}>/</span><b>{crumb}</b>
-        <span className="hide-m" style={{ marginLeft: "auto", padding: "5px 12px", borderRadius: 8, background: UI.canvas, color: UI.faint, fontSize: 12.5 }}>Search assets, briefs, people</span>
-        <span className="hide-m" style={{ display: "flex" }}>{TEAM.map(([i, c], j) => <span key={i} style={{ marginLeft: j ? -6 : 0 }}><Avatar ini={i} c={c} size={24} /></span>)}</span>
-        <span className="hide-m" style={{ padding: "5px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Share</span>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", minHeight: 0 }}>
-        <div className="rail" style={{ borderRight: `1px solid ${UI.line}`, padding: "6px 5px", display: "grid", gap: 2, alignContent: "start", background: "#fafbfc" }}>
-          {RAIL.map(([ic, name], j) => (
-            <div key={name} style={{ display: "grid", justifyItems: "center", gap: 1, padding: "3px 0", borderRadius: 9, background: j === active ? "#eceefe" : "transparent", color: j === active ? UI.accent : UI.faint }}>
-              <span style={{ width: 15 }}><Icon name={ic} /></span>
-              <span style={{ fontSize: 9.5, fontWeight: 600 }}>{name}</span>
-            </div>
-          ))}
+      <div className="appshell" style={{ height: "100%", display: "grid", gridTemplateRows: "40px auto 1fr", borderRadius: 16, overflow: "hidden", background: UI.surface, boxShadow: `0 0 0 1px ${UI.line}, 0 20px 50px rgba(30,35,70,.12)`, fontSize: 13, color: UI.text }}>
+        <div className="appbar2" style={{ display: "flex", alignItems: "center", gap: 14, padding: "0 14px", borderBottom: `1px solid ${UI.line}` }}>
+          <span style={{ width: 20, height: 20, borderRadius: 6, background: "conic-gradient(from 200deg,#0e9f8e,#2f6fde,#6c5ce7,#d6418f,#e0533d,#e08a10,#0e9f8e)" }} />
+          <b style={{ fontSize: 13 }}>Affinity Creative</b>
+          <nav className="hide-m" style={{ display: "flex", gap: 2, marginLeft: 6 }}>
+            {GLOBAL_NAV.map((n, j) => <span key={n} style={{ padding: "4px 10px", borderRadius: 7, fontSize: 12.5, fontWeight: 600, color: j === 0 ? UI.text : UI.faint, background: j === 0 ? UI.canvas : "transparent" }}>{n}</span>)}
+          </nav>
+          <span className="hide-m" style={{ marginLeft: "auto", padding: "4px 12px", borderRadius: 8, background: UI.canvas, color: UI.faint, fontSize: 12 }}>Search</span>
+          <span className="hide-m" style={{ display: "flex" }}>{TEAM.map(([i, c], j) => <span key={i} style={{ marginLeft: j ? -6 : 0 }}><Avatar ini={i} c={c} size={22} /></span>)}</span>
+        </div>
+        <div className="campaignbar" style={{ display: "flex", alignItems: "center", gap: 14, padding: "8px 14px", borderBottom: `1px solid ${UI.line}`, background: "#fcfcfd" }}>
+          <div style={{ display: "grid", gap: 1, flex: "none", minWidth: 120 }}>
+            <b style={{ fontSize: 13 }}>Match-night combo</b>
+            <span style={{ fontSize: 11, color: UI.faint }}>Bombay Bun Co. · EN, HI</span>
+          </div>
+          <Stepper active={active} nav={nav} />
+          <div style={{ display: "grid", gap: 3, flex: "none", width: 78 }}>
+            <span style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}><span style={{ color: UI.faint }}>Complete</span><b>{pct}%</b></span>
+            <span style={{ height: 5, borderRadius: 3, background: UI.canvas, overflow: "hidden" }}><motion.span initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease }} style={{ display: "block", height: "100%", background: "#14804f" }} /></span>
+          </div>
+          <button onClick={() => !last && nav(active + 1)} style={{ flex: "none", border: 0, borderRadius: 9, padding: "8px 14px", background: UI.text, color: "#fff", fontWeight: 700, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap" }}>{action}{last ? "" : " →"}</button>
         </div>
         <div style={{ minHeight: 0, overflow: "hidden", background: UI.canvas }}>{children}</div>
       </div>
-    </div>
     </div>
   );
 }
@@ -80,7 +122,7 @@ function WBrief() {
   ];
   const deliver = [["Affinity apps", "Full screen 320×480 · Article 300×250 · Homepage 320×50"], ["Instagram", "Story 1080×1920"], ["YouTube", "15s pre-roll"], ["Google display", "300×250 · 320×50"]];
   return (
-    <Frame color={COL.insights} icon="brief" eyebrow="Walkthrough 1 · Brief · Creative agent reads it"
+    <Frame compact color={COL.insights} icon="brief" eyebrow="Walkthrough 1 · Brief · Creative agent reads it"
       title={<>The booking and the brief become <em>one campaign setup.</em></>}
       sub="Line items arrive from the booking. The account manager drops in the brand’s email, and each detail is pulled into the setup, numbered back to the line it came from."
       sideTitle="What you’re seeing"
@@ -119,9 +161,6 @@ function WBrief() {
                   <b style={{ minWidth: 100 }}>{p}</b><span style={{ color: UI.sub }}>{d}</span>
                 </Reveal>
               ))}
-              <Reveal show={n >= 8} style={{ display: "flex", justifyContent: "flex-end", paddingTop: 6 }}>
-                <span style={{ padding: "7px 14px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Create the master →</span>
-              </Reveal>
             </div>
           </Panel>
         </div>
@@ -214,7 +253,7 @@ function WAgents() {
     [38, UI.accent, "Sent to the studio for review"],
   ];
   return (
-    <Frame color={COL.creative} icon="creative" eyebrow="Walkthrough 2 · Creative, Checker and Scoring agents"
+    <Frame compact color={COL.creative} icon="creative" eyebrow="Walkthrough 2 · Creative, Checker and Scoring agents"
       title={<>Watch the agents <em>draft, check and score</em> the ads.</>}
       sub="As soon as the brief is confirmed, the Creative agent drafts concepts, the Checker agent tests them and the Scoring agent rates them. The studio sees every step."
       sideTitle="What you’re seeing"
@@ -289,7 +328,6 @@ function WAgents() {
             {scoringDone && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{ position: "absolute", left: 14, right: 14, bottom: 12, display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderRadius: 10, background: UI.text, color: "#fff", fontSize: 12.5 }}>
                 <span style={{ flex: 1 }}>Ready for the studio: concept A, checked and scored. B and C kept for testing.</span>
-                <span style={{ padding: "4px 10px", borderRadius: 7, background: "#fff", color: UI.text, fontWeight: 700 }}>Open in studio →</span>
               </motion.div>
             )}
           </div>
@@ -354,7 +392,7 @@ function WStudio() {
     ["AR", COL.creative, "Designer", "Done: day versions use the warm background. @SV ready for the brand.", null],
   ];
   return (
-    <Frame color={COL.creative} icon="studio" eyebrow="Walkthrough 4 · Studio · Creative agent edits"
+    <Frame compact color={COL.creative} icon="studio" eyebrow="Walkthrough 4 · Studio · Creative agent edits"
       title={<>Edit the ad by <em>describing the change</em>, then talk it through.</>}
       sub="Type what you want, or tap a suggestion. The Creative agent makes the edit, the checks re-run and the score updates. Then the team comments on the same artboard."
       sideTitle="What you’re seeing"
@@ -462,7 +500,7 @@ function WReview() {
   const n = useSteps([700, 1600, 2600, 3600, 4800]);
   const chain = [["Studio lead", "AR", COL.creative, "Approved 12:10", 1], ["Brand manager", "PD", COL.people, n >= 4 ? "Approved 14:32" : "Reviewing", 4], ["Legal", "LG", COL.grey, "Auto: library copy", 1]];
   return (
-    <Frame color={COL.people} icon="checker" eyebrow="Walkthrough 5 · Review · Studio and brand"
+    <Frame compact color={COL.people} icon="checker" eyebrow="Walkthrough 5 · Review · Studio and brand"
       title={<>The brand reviews a proof <em>with the reasons beside it.</em></>}
       sub="Checks and scores sit at the top. The two versions are compared side by side, and the approval chain shows exactly who is next."
       sideTitle="What you’re seeing"
@@ -549,7 +587,7 @@ function WVersions() {
   const stripOk = t >= 24;
     const s = sel >= 0 ? VERS[sel] : null;
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 6 · Versions · Placement agent"
+    <Frame compact color={COL.placement} icon="placement" eyebrow="Walkthrough 6 · Versions · Placement agent"
       title={<>One approved master becomes <em>every version, for every platform.</em></>}
       sub="The Placement agent makes a version for each booked placement and language, checks each against its platform’s spec, and exports it in that platform’s format. Click a version to see its spec."
       sideTitle="What you’re seeing"
@@ -608,7 +646,6 @@ function WVersions() {
                 <span style={{ display: "flex", gap: 6 }}><span style={{ color: stripOk ? "#14804f" : "#4f46e5" }}>{stripOk ? "✓" : "●"}</span>{stripOk ? "Brand approved the homepage strip without the product shot" : "Homepage strip is too small for the burger photo: waiting for the brand"}</span>
                 <span style={{ display: "flex", gap: 6 }}><span style={{ color: "#14804f" }}>✓</span>Each version gets its own ad ID</span>
               </div>
-              {t >= 26 && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ justifySelf: "start", padding: "6px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Next: trafficking →</motion.span>}
             </div>
           </Panel>
         </div>
@@ -679,7 +716,7 @@ function WChecks() {
     ...(override ? [["12:06", "Override requested by AR: reason required, sent to studio lead"]] : []),
   ];
   return (
-    <Frame color={COL.checker} icon="checker" eyebrow="Walkthrough 3 · Checks and fixes · Checker agent"
+    <Frame compact color={COL.checker} icon="checker" eyebrow="Walkthrough 3 · Checks and fixes · Checker agent"
       title={<>Every check runs against a <em>rule someone owns.</em></>}
       sub="Watch the Checker agent find, fix and re-check. Click any check to see the exact rule, where it comes from, who owns it, and what it is allowed to fix."
       sideTitle="What you’re seeing"
@@ -688,7 +725,7 @@ function WChecks() {
       <AppShell active={2} crumb="Checks">
         <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, padding: 10, height: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <Lifecycle at={R.phase === "done" ? 1 : 0} />
+            <span style={{ fontSize: 12, color: UI.sub }}>Concept A · {R.phase === "done" ? "v2, all checks pass" : "v1, checking"}</span>
             <button onClick={() => { setRun((x) => x + 1); setSel(-1); setOverride(false); }} style={{ border: `1px solid ${UI.line}`, background: UI.surface, borderRadius: 7, padding: "4px 10px", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}>Run again</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "190px 1fr 240px", gap: 10, minHeight: 0 }}>
@@ -780,7 +817,7 @@ function WTrafficking() {
   });
   const live = TRAF.filter((row, j) => trafState(row, t, j)[0] === 5).length;
   return (
-    <Frame color={COL.placement} icon="placement" eyebrow="Walkthrough 7 · Trafficking · Placement agent"
+    <Frame compact color={COL.placement} icon="placement" eyebrow="Walkthrough 7 · Trafficking · Placement agent"
       title={<>From approved versions to <em>live line items</em>, step by step.</>}
       sub="Line items already exist from the booking. Each version is matched to one, uploaded, reviewed by that platform, attached with a rotation rule, then goes live. Click a row to follow it."
       sideTitle="What you’re seeing"
@@ -789,7 +826,7 @@ function WTrafficking() {
       <AppShell active={6} crumb="Trafficking">
         <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, padding: 10, height: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <Lifecycle at={live === TRAF.length ? 8 : 7} />
+            <span style={{ fontSize: 12, color: UI.sub }}>Line items from the booking · versions from step 6</span>
             <span style={{ display: "flex", gap: 6 }}><Chip tone="green">{live} of {TRAF.length} live</Chip><Chip>Order BB-0412</Chip></span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1.45fr 1fr", gap: 10, minHeight: 0 }}>
@@ -856,7 +893,7 @@ function WDelivery() {
     !widened && ["LI-03", "Behind pace: Hindi-language app inventory is smaller in Mumbai.", "Add Pune to targeting", () => { setWidened(true); setSel(2); add("LI-03 targeting updated: Mumbai + Pune · forecast back on pace", "ok"); }],
   ].filter(Boolean);
   return (
-    <Frame color={COL.placement} icon="live" eyebrow="Walkthrough 8 · Delivery · Placement agent"
+    <Frame compact color={COL.placement} icon="live" eyebrow="Walkthrough 8 · Delivery · Placement agent"
       title={<>Live delivery: <em>spot problems early and fix them in place.</em></>}
       sub="Each line item’s pacing, each creative’s share, and alerts with a one-click fix. Every change is pushed to the ad server and logged. Try the alerts."
       sideTitle="What you’re seeing"
@@ -864,7 +901,7 @@ function WDelivery() {
       outcome="Ad ops fixes delivery in minutes, with the reason and the change on record.">
       <AppShell active={7} crumb="Delivery">
         <div style={{ display: "grid", gridTemplateRows: "auto 1fr", gap: 8, padding: 10, height: "100%" }}>
-          <Lifecycle at={8} />
+          <span style={{ fontSize: 12, color: UI.sub }}>Day 9 of 21 · synced with the ad server 5 min ago</span>
           <div style={{ display: "grid", gridTemplateColumns: "230px 1fr 250px", gap: 10, minHeight: 0 }}>
             <Panel title="Line items">
               <div>
@@ -943,7 +980,7 @@ function WReports() {
     ["C", { kicker: "Hungry?", headline: "Hot in 30.", light: true, badge: false }, "Hot in 30.", "0.8%", "310", "M0 14 L13 15 L26 16 L40 16 L53 17 L66 18 L80 19"],
   ];
   return (
-    <Frame color={COL.insights} icon="insights" eyebrow="Walkthrough 9 · Reports · Insights agent"
+    <Frame compact color={COL.insights} icon="insights" eyebrow="Walkthrough 9 · Reports · Insights agent"
       title={<>The report speaks the <em>campaign’s language.</em></>}
       sub="Performance and branding campaigns show different numbers. Below them, every creative is ranked, with its trend and what made it work."
       sideTitle="What you’re seeing"
@@ -958,7 +995,6 @@ function WReports() {
               <button className={type === "branding" ? "on" : ""} onClick={() => setType("branding")}>Branding</button>
             </div>
             <span style={{ marginLeft: "auto", fontSize: 12, color: UI.faint }}>Last 7 days · all platforms</span>
-            <span style={{ padding: "6px 12px", borderRadius: 8, background: UI.text, color: "#fff", fontWeight: 600, fontSize: 12.5 }}>Add learnings to next brief</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8 }}>
             {CAPTURE[type].map(([a, b]) => (
