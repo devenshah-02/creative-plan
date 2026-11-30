@@ -9,12 +9,12 @@ Advertising, for Director, Product of Affinity's internal **Creative Platform**.
 to people who don't work in advertising, so **anyone must be able to follow it without a presenter**.
 
 There are **two tracks**, switched with the large two-way switch in the top bar (`.switch2`), the intro’s “See the product” button, or the W key:
-- **The story** (`src/slides/story.jsx`): the 12-slide narrative plus backup slides.
+- **The story** (`src/slides/story.jsx`): the 15-slide narrative plus 5 backup slides.
 - **Product shell UX (walkthrough):** no left rail. The top bar holds **global navigation** (Campaigns, Library, Reports, Settings). A campaign bar below it shows the campaign name, a **horizontal stepper** of the workflow (`WSTEPS`: Brief, Draft, Check, Edit, Approve, Versions, Traffic, Live, Learn), **% complete**, and **one primary action** per screen at the right end (it moves to the next step). Steps are clickable through the `WalkNav` context provided by App. Don’t add other CTAs that duplicate the primary action; decision buttons inside a screen (Approve, Request changes, alert fixes) are fine. Walkthrough slides use `<Frame compact>` for smaller headers.
 - **Product walkthrough** (`src/slides/walkthrough.jsx`): nine product screens inside `AppShell`, in the real order of work. Each eyebrow names the matching story agent. Screens 3, 7 and 8 are the **deep** ones.
   1. Brief: booking imported from the OMS (order BB-0412, line items) + the brand’s email → numbered campaign setup, languages, locked assets.
   2. Agents: draft three concepts, check and fix, score, hand-off.
-  3. **Checks (deep)**: `useCheckerRun` timeline (find → fix → re-check), `ScanViz` / `FixViz`, a Rule panel per check (`RULES`: rule text, source and version, owner, what it may auto-fix), override with a reason, audit log, lifecycle bar.
+  3. **Checks (deep)**: `useCheckerRun` timeline (find → fix → re-check), `ScanViz` / `FixViz`, a Rule panel per check (`RULES`: rule text, source and version, owner, what it may auto-fix), override with a reason, audit log.
   4. Studio: edit by describing a change; comments (the ops comment explains why the strip needs the brand’s OK).
   5. Review: compare versions, approval chain.
   6. Versions: 7 versions × 2 languages, checked against each platform spec and exported in its format. **Nothing is sent here.**
@@ -34,24 +34,25 @@ Affinity’s apps plus Instagram, YouTube and Google display. Ad ID `AD-0042`; v
 
 Main slides (ids are URL hashes). There are **five agents**: Creative, Checker, Scoring, Placement, Insights.
 1. `intro` 2. `today`
-3. `northstar`: **product-led framing**. North star: share of campaigns live within one working day of the brief, with no ad rejected (baseline in month 1; 70% is an illustrative month-12 target). Four value pillars (save cost, grow revenue, reduce risk, open a new business), inputs, guardrails, and a “What it’s worth” calculator (campaigns a month × hours saved × hourly cost; counts time only)
-4. `platform` (agent cards jump to indexes 5, 6, 7, 8, 9, 12)
-5. `type`: branding or performance?
-6. `creative`: seven things it takes care of, including locked assets and **languages** (English and Hindi; each language’s copy approved once)
-7. `checker`: find → fix → re-check on the shared `useCheckerRun` timeline (about 38 s); `ScanViz` while finding, `FixViz` while fixing
-8. `scoring`: compliance 95, creative 73 → 86 suggestion
-9. `approve`: studio and brand in one space
-10. `placement`: **every slot, every platform** (merged): six placements (Affinity full screen, article box, homepage strip, scratch card; Instagram Stories; YouTube) shown in context with each placement’s spec
-11. `lineitems`: **trafficking**: order → line items (targeting, flight, size, rotation) → creatives with weights and creative-level notes. `LINE_ITEMS` is exported and reused by the walkthrough. LI-03 shows language as its own line item, with the trade-off against creative-level language targeting
-12. `dco`: framed as **inside line item LI-02** (breadcrumb: order › LI-02 › DCO template), viewer picker; ad assembled from approved parts incl. a Language slot
-13. `insights`: Performance vs Branding metrics (cut by language too), element lift, next steps
-14. `plan`
+3. `northstar`: **product-led framing**. North star: share of campaigns live within one working day of the brief, with no ad rejected (baseline in month 1; 70% is an illustrative month-12 target). Four value pillars (save cost, grow revenue, reduce risk, open a new business), inputs, guardrails, and an “Is it worth it?” calculator (net of platform running cost; see “Recent content rules”)
+4. `platform` (agent cards jump to indexes 6, 7, 8, 9, 10, 13)
+5. `architecture`: **strategic view for a Director interview, readable in 30–45 seconds** (proposed production design). Left: five layers with one-line descriptions (experience; workflow and agents, with the five agents and human gates grouped inside the orchestrator; shared platform services; integrations, described as a proposed strategy; data and measurement), a cross-cutting row (security, governance, monitoring, audit trail) and one sequencing sentence. Right: “Our build philosophy” (Build / Integrate / Buy). No toggles, no per-box labels, no claims that competitors can’t copy it (say it compounds instead).
+6. `type`: branding or performance?
+7. `creative`: seven things it takes care of, including locked assets and **languages** (English and Hindi; each language’s copy approved once)
+8. `checker`: find → fix → re-check on the shared `useCheckerRun` timeline (about 38 s); `ScanViz` while finding, `FixViz` while fixing
+9. `scoring`: compliance 95, creative 73 → 86 suggestion
+10. `approve`: studio and brand in one space
+11. `placement`: **every slot, every platform** (merged): six placements (Affinity full screen, article box, homepage strip, scratch card; Instagram Stories; YouTube) shown in context with each placement’s spec
+12. `lineitems`: **trafficking**: order → line items (targeting, flight, size, rotation) → creatives with weights and creative-level notes. `LINE_ITEMS` is exported and reused by the walkthrough. LI-03 shows language as its own line item, with the trade-off against creative-level language targeting
+13. `dco`: framed as **inside line item LI-02** (breadcrumb: order › LI-02 › DCO template), viewer picker; ad assembled from approved parts incl. a Language slot
+14. `insights`: Performance vs Branding metrics (cut by language too), element lift, next steps
+15. `plan`
 
 Language is a **dimension**, not its own slide: brief field, Creative agent item, Checker word lists, DCO slot (the Family viewer is shown in Hindi), line-item targeting (LI-03 creatives render in Hindi), walkthrough Versions (English/Hindi switch), Insights cuts. Hindi copy lives in `HI_A` / `HI_B` (story.jsx) and is rendered with `copy.lang = "hi"`, which switches the ad to Noto Sans Devanagari (loaded in index.html). Keep Hindi lines short; have a fluent reviewer check any new Hindi copy.
 
 **Logo position is a platform rule, never a brand rule.** Each placement’s spec decides the logo zone. The brand decides logo clear space, colours, fonts and the locked assets.
 
-Backup slides (`backup: true`, B key): personalise (Versions), cost, self-serve, first-90.
+Backup slides (`backup: true`, B key): cto-questions (quality, cost and speed, data and privacy, failure modes), personalise (Versions), cost, self-serve, first-90.
 
 ## 3. File map
 - `src/App.jsx`: deck shell. Fixed 1440×900 canvas scaled to fit the window, nav pills, notes, keys.
@@ -130,3 +131,18 @@ Hotspot boxes in `story.jsx` (`CREATIVE_PARAMS`, `CHECKS`) are in the ad's own c
 - Don't add dependencies or upgrade pinned versions.
 - Ask before changing the story, brand, slide order or numbers.
 - After a change, say which slides you checked and at what sizes.
+
+## Presenting path (live, about 12 minutes)
+Intro → North star → Platform → Architecture → Checker → Line items → Insights → Plan. Every other slide stays in the deck for questions and for the shared link; don’t delete them.
+
+## Recent content rules
+- North star calculator: campaigns a month, hours saved, rework hours avoided, cost per hour, platform running cost → net saving a month and a year, cost per approved ad (14 ads per campaign), payback on an illustrative ₹50 lakh build.
+- Insights performance metrics: impressions 42 lakh, CTR 1.2%, conversion rate 6.3%, orders 3,180, cost per order ₹62, ROAS 3.4× (internally consistent; keep them that way). “How we test”: 10% holdout, one change at a time, call a winner only with enough views and a clear gap.
+- Plan: each phase lists what ships, “Success looks like” metrics, and “Depends on”.
+
+## Final audit (locked version)
+- Build passes; no runtime errors on any of the 15 story slides, 5 backups or 9 walkthrough screens (font requests fail only when offline).
+- No clipped content at 1440×900 or 1280×720; no sideways scroll at 390 px.
+- Keyboard: arrows walk the 15 main slides, B toggles backups, W toggles the walkthrough.
+- Delivery goals (LI-01 12 lakh, LI-02 16 lakh, LI-03 4 lakh, LI-04 8 lakh views) are consistent with 42 lakh campaign-to-date impressions across all platforms.
+- The Trafficking screen states the assumption that Affinity’s apps are served from its own ad server.
